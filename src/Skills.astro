@@ -1,5 +1,6 @@
 ---
-import { p, projects, certs } from './data'
+import { p, projects, certs, preview } from './data'
+import examples from '../demo/skills.json'
 import Certifications from './Certifications.astro'
 const names = [
   'Mechanical design',
@@ -9,7 +10,28 @@ const names = [
   'Mechatronics',
   'Research & testing',
 ]
-const rows = names.map((name) => p.skills[name] || {})
+const hasScores = Object.values(p.skills).some(
+  (row: any) =>
+    row.score != null || Object.values(row.subskills || {}).some((sub: any) => sub.score != null),
+)
+// Never mix illustrative levels with a real self-assessment.
+const placeholder = preview && !hasScores
+const rows = names.map((name) => {
+  const row = p.skills[name] || {}
+  if (!placeholder) return row
+  const sample = examples[name as keyof typeof examples]
+  const scores: Record<string, { score: number }> = sample.subskills
+  return {
+    ...row,
+    score: sample.score,
+    subskills: Object.fromEntries(
+      Object.entries(row.subskills || {}).map(([key, sub]: [string, any]) => [
+        key,
+        { ...(Array.isArray(sub) ? { evidence: sub } : sub), score: scores[key]?.score },
+      ]),
+    ),
+  }
+})
 const levels = ['No experience', 'Novice', 'Developing', 'Proficient', 'Advanced']
 function level(n: number) {
   if (n == null) return ''
@@ -26,6 +48,7 @@ const scored = rows.every((row) => row.score != null)
 <section id="skills">
   <h2>Skills</h2>
   {certs.length > 0 && <a href="#certifications">Certifications ↓</a>}
+  {placeholder && <small>Preview only · Sample proficiency levels</small>}
   <div class="radar">
     <svg viewBox="0 0 300 300" aria-hidden="true">
       {
@@ -95,11 +118,17 @@ const scored = rows.every((row) => row.score != null)
               <div class="sub">
                 <div class="rating">
                   <strong>{name}</strong>
+                  {entry.score != null && (
+                    <meter
+                      min="0"
+                      max="4"
+                      value={entry.score}
+                      aria-label={name}
+                      aria-valuetext={level(entry.score)}
+                    />
+                  )}
                   {entry.score != null && <span>{level(entry.score)}</span>}
                 </div>
-                {entry.score != null && (
-                  <meter min="0" max="4" value={entry.score} aria-label={name} />
-                )}
                 {refs.map((ref: string) => {
                   const project = projects.find((y) => y.slug === ref)
                   const cert = certs.find(
@@ -130,11 +159,7 @@ const scored = rows.every((row) => row.score != null)
     }
   </div>
   {
-    rows.some(
-      (row) =>
-        row.score != null ||
-        Object.values(row.subskills || {}).some((sub: any) => sub.score != null),
-    ) && (
+    (placeholder || hasScores) && (
       <details>
         <summary>How to read the proficiency scale</summary>
         <p>
@@ -175,8 +200,15 @@ const scored = rows.every((row) => row.score != null)
   #skills > a {
     justify-self: end;
   }
+  #skills small,
   #skills details {
     grid-column: 1/-1;
+  }
+  #skills small {
+    margin: 6px 0 14px;
+  }
+  .radar {
+    grid-column: 1;
   }
   .radar {
     position: relative;
@@ -264,12 +296,12 @@ const scored = rows.every((row) => row.score != null)
     display: block;
     width: 100%;
     height: 6px;
-    background: var(--surface);
+    background: var(--line);
     border: 0;
     margin: 10px 0;
   }
   meter::-webkit-meter-bar {
-    background: var(--surface);
+    background: var(--line);
     border: 0;
     height: 6px;
     border-radius: 0;
@@ -283,9 +315,30 @@ const scored = rows.every((row) => row.score != null)
   .sub {
     margin: 22px 0 0;
   }
-  .sub meter,
+  .sub .rating {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .sub .rating:not(:has(meter)) {
+    display: block;
+  }
+  .sub strong {
+    overflow-wrap: anywhere;
+  }
+  .sub span {
+    min-width: 10ch;
+    text-align: right;
+  }
+  .sub meter {
+    min-width: 0;
+    margin: 0;
+    height: 5px;
+  }
   .sub meter::-webkit-meter-bar {
-    height: 4px;
+    height: 5px;
   }
   .source {
     font-size: 14px;
@@ -319,11 +372,17 @@ const scored = rows.every((row) => row.score != null)
     .panels {
       border: 0;
 
-      padding: 24px 0 0;
+      padding: 24px 0 18px;
       min-height: 0;
     }
   }
   @media (max-width: 560px) {
+    .sub .rating {
+      gap: 8px;
+    }
+    .sub span {
+      font-size: 13px;
+    }
     .radar {
       height: 280px;
     }

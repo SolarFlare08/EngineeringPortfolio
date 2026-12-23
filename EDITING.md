@@ -25,7 +25,7 @@ Agree on which file each person is editing before starting. Two people editing p
 
 ## What is private and what ships
 
-Both versions use content/. Development also shows draft projects, notes and updates. The older demo/ folder is ignored. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
+Both versions use content/. Development also shows draft projects, notes and updates. When the profile has no scores, development borrows only the sample ratings in [demo/skills.json](demo/skills.json). Adding the first real score disables all placeholders. Production uses only scores from content/profile.json. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
 
 ## Filling the empty image slots
 

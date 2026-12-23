@@ -36,7 +36,7 @@ Only dist is intended for hosting. For a subfolder set `$env:BASE='/portfolio/'`
 
 For a note, copy templates/note.md to content/notebook/fit-check/index.md. Set the quoted date, tags and title. Optionally add `project: fixture` above the second dashed line. Write Markdown below it and place referenced images alongside the file. Check /notebook/fit-check/ before turning off draft.
 
-Both modes ignore demo/. Production also skips records marked `draft: true`. Only referenced media are copied. Check the production preview before sharing. Never put unfinished material in profile fields.
+Development can show placeholder skill levels from demo/skills.json. Production excludes them. Production also skips records marked `draft: true`. Only referenced media are copied. Check the production preview before sharing. Never put unfinished material in profile fields.
 
 Example Codex request
 
