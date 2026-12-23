@@ -68,6 +68,34 @@ try {
       }
     }
     if (await next.isVisible()) await page.locator('#experience .track button').first().click()
+    const sectors = page.locator('#skills .sector')
+    const sector = sectors.nth(1)
+    if (width > 800) await sector.hover()
+    else await sector.tap()
+    await page.locator('.skill:visible h3').getByText('Manufacturing').waitFor()
+    assert.equal(await sector.getAttribute('data-selected'), 'true')
+    const bars = page.locator('.skill:visible [role=meter]')
+    if (await bars.count()) {
+      assert.equal(await bars.locator('.tick').count(), 3 * (await bars.count()))
+      assert.equal(
+        await bars
+          .locator('.fill')
+          .first()
+          .evaluate((el) => el.getAnimations().length),
+        0,
+      )
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.getByRole('button', { name: 'Mechanical design' }).click()
+      await page
+        .locator('.skill:visible .fill')
+        .first()
+        .evaluate(async (el) => {
+          const animations = el.getAnimations()
+          if (!animations.length) throw Error('Missing fill animation')
+          await Promise.all(animations.map((a) => a.finished))
+        })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
     const skill = page.getByRole('button', { name: 'Programming' })
     if (width > 800) await skill.hover()
     else await skill.click()
@@ -75,6 +103,7 @@ try {
     assert.equal(await overflow(), false)
     await page.getByRole('button', { name: 'Mechanical design' }).press('Enter')
     await page.locator('.skill:visible h3').getByText('Mechanical design').waitFor()
+    await page.locator('#skills').screenshot({ path: 'checks/scales-' + width + '.jpg' })
     await page.screenshot({ path: 'checks/home-' + width + '.jpg', fullPage: true })
     assert.equal(await page.innerText('.skill:visible h3'), 'Mechanical design')
     const previews = page.locator('.strip button')

@@ -1,6 +1,7 @@
 ---
 import { p, projects, certs, preview } from './data'
 import examples from '../demo/skills.json'
+import SkillBar from './SkillBar.astro'
 import Certifications from './Certifications.astro'
 const names = [
   'Mechanical design',
@@ -41,6 +42,16 @@ function level(n: number) {
 }
 function point(i: number, r: number) {
   return [150 + r * Math.sin((i * Math.PI) / 3), 150 - r * Math.cos((i * Math.PI) / 3)]
+}
+// Each hit area spans one axis, from the midpoint of one edge to the next.
+function sector(i: number) {
+  const midpointRadius = 120 * Math.cos(Math.PI / 6)
+  return [
+    [150, 150],
+    point(i - 0.5, midpointRadius),
+    point(i, 120),
+    point(i + 0.5, midpointRadius),
+  ].join(' ')
 }
 const scored = rows.every((row) => row.score != null)
 ---
@@ -84,11 +95,16 @@ const scored = rows.every((row) => row.score != null)
         )
       }
       {
+        names.map((_, i) => (
+          <polygon class="sector" data-selected={i === 0 ? 'true' : 'false'} points={sector(i)} />
+        ))
+      }
+      {
         rows.map((row, i) => (
           <circle
             cx={point(i, scored ? row.score * 30 : 120)[0]}
             cy={point(i, scored ? row.score * 30 : 120)[1]}
-            r="4"
+            r={i === 0 ? 6 : 4}
             fill="var(--accent)"
           />
         ))
@@ -110,7 +126,7 @@ const scored = rows.every((row) => row.score != null)
             <h3>{names[i]}</h3>
             {x.score != null && <span>{level(x.score)}</span>}
           </div>
-          {x.score != null && <meter min="0" max="4" value={x.score} aria-label={names[i]} />}
+          {x.score != null && <SkillBar name={names[i]} score={x.score} levels={levels} scale />}
           {x.tools && <p>{x.tools}</p>}
           {Object.entries(x.subskills || {}).map(([name, entry]: [string, any]) => {
             const refs = Array.isArray(entry) ? entry : entry.evidence || []
@@ -118,17 +134,16 @@ const scored = rows.every((row) => row.score != null)
               <div class="sub">
                 <div class="rating">
                   <strong>{name}</strong>
-                  {entry.score != null && (
-                    <meter
-                      min="0"
-                      max="4"
-                      value={entry.score}
-                      aria-label={name}
-                      aria-valuetext={level(entry.score)}
-                    />
-                  )}
                   {entry.score != null && <span>{level(entry.score)}</span>}
                 </div>
+                {entry.score != null && (
+                  <SkillBar
+                    name={name}
+                    score={entry.score}
+                    levels={levels}
+                    scale={x.score == null}
+                  />
+                )}
                 {refs.map((ref: string) => {
                   const project = projects.find((y) => y.slug === ref)
                   const cert = certs.find(
@@ -176,17 +191,23 @@ const scored = rows.every((row) => row.score != null)
   const axes = document.querySelectorAll<HTMLButtonElement>('.axis')
   const panels = document.querySelectorAll<HTMLElement>('.skill')
   const dots = document.querySelectorAll<SVGCircleElement>('.radar circle')
+  const sectors = document.querySelectorAll<SVGPolygonElement>('.radar .sector')
   function show(i: number) {
+    if (!panels[i].hidden) return
     panels.forEach((panel, j) => {
       panel.hidden = i !== j
       axes[j].setAttribute('aria-pressed', String(i === j))
+      sectors[j].dataset.selected = String(i === j)
       dots[j].setAttribute('r', i === j ? '6' : '4')
     })
   }
   axes.forEach((btn, i) => {
-    dots[i].onclick = btn.onclick = () => show(i)
-    dots[i].onpointermove = btn.onpointermove = (e) => {
-      if (e.pointerType === 'mouse' && panels[i].hidden) show(i)
+    btn.onfocus = () => show(i)
+    for (const target of [sectors[i], dots[i], btn]) {
+      target.onclick = () => show(i)
+      target.onpointermove = (e) => {
+        if (e.pointerType === 'mouse') show(i)
+      }
     }
   })
 </script>
@@ -209,8 +230,7 @@ const scored = rows.every((row) => row.score != null)
   }
   .radar {
     grid-column: 1;
-  }
-  .radar {
+    align-self: start;
     position: relative;
     width: 100%;
     height: 340px;
@@ -227,6 +247,20 @@ const scored = rows.every((row) => row.score != null)
     stroke: var(--accent);
     stroke-width: 1.6;
     stroke-linejoin: round;
+  }
+  .sector {
+    cursor: pointer;
+    fill: var(--accent);
+    fill-opacity: 0;
+    pointer-events: all;
+  }
+  .sector[data-selected='true'] {
+    fill-opacity: 0.16;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sector {
+      transition: fill-opacity 140ms ease-out;
+    }
   }
   circle {
     cursor: pointer;
@@ -271,7 +305,8 @@ const scored = rows.every((row) => row.score != null)
   }
   .panels {
     padding: 12px 0;
-    min-height: 260px;
+    min-height: 340px;
+    align-self: start;
   }
   .rating {
     display: flex;
@@ -285,60 +320,17 @@ const scored = rows.every((row) => row.score != null)
     font-size: 30px;
     letter-spacing: -0.035em;
   }
-  span {
+  .rating span {
     font:
       14px Consolas,
       monospace;
     color: var(--accent);
   }
-  meter {
-    appearance: none;
-    display: block;
-    width: 100%;
-    height: 6px;
-    background: var(--line);
-    border: 0;
-    margin: 10px 0;
-  }
-  meter::-webkit-meter-bar {
-    background: var(--line);
-    border: 0;
-    height: 6px;
-    border-radius: 0;
-  }
-  meter::-webkit-meter-optimum-value {
-    background: var(--accent);
-  }
-  meter::-moz-meter-bar {
-    background: var(--accent);
-  }
   .sub {
-    margin: 22px 0 0;
-  }
-  .sub .rating {
-    display: grid;
-    grid-template-columns: minmax(0, 40%) 1fr auto;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-  .sub .rating:not(:has(meter)) {
-    display: block;
+    margin-top: 18px;
   }
   .sub strong {
     overflow-wrap: anywhere;
-  }
-  .sub span {
-    min-width: 10ch;
-    text-align: right;
-  }
-  .sub meter {
-    min-width: 0;
-    margin: 0;
-    height: 5px;
-  }
-  .sub meter::-webkit-meter-bar {
-    height: 5px;
   }
   .source {
     font-size: 14px;
@@ -377,10 +369,7 @@ const scored = rows.every((row) => row.score != null)
     }
   }
   @media (max-width: 560px) {
-    .sub .rating {
-      gap: 8px;
-    }
-    .sub span {
+    .rating span {
       font-size: 13px;
     }
     .radar {
