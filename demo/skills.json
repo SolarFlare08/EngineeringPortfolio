@@ -9,7 +9,7 @@
         ]
       },
       "Onshape": {
-        "score": 2,
+        "score": 2.5,
         "evidence": [
           "FIRST Robotics Team 5160"
         ]
@@ -20,7 +20,7 @@
   "Manufacturing": {
     "subskills": {
       "FDM 3D printing": {
-        "score": 2,
+        "score": 2.75,
         "evidence": [
           "TiMED · HackGT 13"
         ]
@@ -34,7 +34,7 @@
         "evidence": []
       }
     },
-    "score": 2
+    "score": 2.5
   },
   "Engineering analysis": {
     "subskills": {
@@ -45,7 +45,7 @@
         ]
       },
       "MATLAB": {
-        "score": 1,
+        "score": 1.5,
         "evidence": []
       },
       "Excel": {
@@ -58,7 +58,7 @@
   "Programming": {
     "subskills": {
       "Python": {
-        "score": 3,
+        "score": 3.5,
         "evidence": [
           "CT scan classification",
           "Carter Lab · UNC Chapel Hill"

@@ -35,8 +35,12 @@ try {
       const stops = page.locator('#experience .track button')
       const selected = page.locator('#experience .track [aria-pressed="true"]')
       await page.locator('#experience').screenshot({ path: 'checks/timeline-' + width + '.jpg' })
-      await stops.last().click()
       assert.equal(await selected.getAttribute('id'), await stops.last().getAttribute('id'))
+      assert.ok(
+        await page
+          .locator('#roles')
+          .evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft < 2),
+      )
       await stops.last().press('Home')
       assert.equal(await selected.getAttribute('id'), await stops.first().getAttribute('id'))
       await next.click()
@@ -67,7 +71,7 @@ try {
         await page.locator('#' + anchor + '[aria-pressed=true]').waitFor()
       }
     }
-    if (await next.isVisible()) await page.locator('#experience .track button').first().click()
+    if (await next.isVisible()) await page.locator('#experience .track button').last().click()
     const sectors = page.locator('#skills .sector')
     const sector = sectors.nth(1)
     if (width > 800) await sector.hover()
@@ -97,8 +101,24 @@ try {
       await page.emulateMedia({ reducedMotion: 'reduce' })
     }
     const skill = page.getByRole('button', { name: 'Programming' })
-    if (width > 800) await skill.hover()
-    else await skill.click()
+    const mechanical = page.getByRole('button', { name: 'Mechanical design' })
+    if ((await mechanical.getAttribute('aria-pressed')) !== 'true') await mechanical.click()
+    await sector.hover()
+    await skill.hover()
+    assert.equal(await page.innerText('.skill:visible h3'), 'Mechanical design')
+    for (const bar of await bars.all()) {
+      const score = Number(await bar.getAttribute('aria-valuenow'))
+      const fill = await bar.locator('.fill').evaluate((el) => parseFloat(el.style.width))
+      assert.ok(Math.abs(fill - score * 25) < 0.001)
+    }
+    await page.keyboard.press('Escape')
+    await sector.hover()
+    await page.locator('.skill:visible h3').getByText('Manufacturing').waitFor()
+    await sector.click()
+    await skill.click()
+    assert.equal(await skill.getAttribute('aria-pressed'), 'true')
+    await skill.click()
+    assert.equal(await skill.getAttribute('aria-pressed'), 'false')
     await page.locator('.skill:visible h3').getByText('Programming').waitFor()
     assert.equal(await overflow(), false)
     await page.getByRole('button', { name: 'Mechanical design' }).press('Enter')

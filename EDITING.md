@@ -36,7 +36,7 @@ Both versions use content/. Development also shows draft projects, notes and upd
 
 ## Timeline
 
-Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` and `yjsp` IDs in sync with their links in updates.json. Set `marker` to a short display name and `id` to a unique anchor for links. Dates are display text. List entries from earliest to latest within each group. Current roles appear at the right end.
+Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` and `yjsp` IDs in sync with their links in updates.json. Set `marker` to a short display name and `id` to a unique anchor for links. Dates are display text. List entries from earliest to latest within each group. The timeline opens on the last role at the right end unless a link points to a specific entry.
 
 ```json
 {
@@ -89,7 +89,7 @@ The three newest dated entries appear under the intro. Notebook entries already 
 }
 ```
 
-The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use whole numbers from 0 to 4. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
+The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use numbers from 0 to 4. Decimal scores work for categories and subskills. For example, 2.5 fills two segments and half of the third. Click a skill to pin it, click another to switch, or click the selected skill again or press Escape to resume hovering. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
 
 ## Certificates and interests
 
