@@ -1,0 +1,117 @@
+{
+  "Mechanical design": {
+    "subskills": {
+      "SOLIDWORKS": {
+        "score": 3,
+        "evidence": [
+          "TiMED · HackGT 13",
+          "CSWA"
+        ]
+      },
+      "Onshape": {
+        "score": 2,
+        "evidence": [
+          "FIRST Robotics Team 5160"
+        ]
+      }
+    },
+    "score": 3
+  },
+  "Manufacturing": {
+    "subskills": {
+      "FDM 3D printing": {
+        "score": 2,
+        "evidence": [
+          "TiMED · HackGT 13"
+        ]
+      },
+      "Laser cutting": {
+        "score": 1,
+        "evidence": []
+      },
+      "Waterjet cutting": {
+        "score": 2,
+        "evidence": []
+      }
+    },
+    "score": 2
+  },
+  "Engineering analysis": {
+    "subskills": {
+      "STAR-CCM+ meshing": {
+        "score": 2,
+        "evidence": [
+          "Yellow Jacket Space Program"
+        ]
+      },
+      "MATLAB": {
+        "score": 1,
+        "evidence": []
+      },
+      "Excel": {
+        "score": 2,
+        "evidence": []
+      }
+    },
+    "score": 2
+  },
+  "Programming": {
+    "subskills": {
+      "Python": {
+        "score": 3,
+        "evidence": [
+          "CT scan classification",
+          "Carter Lab · UNC Chapel Hill"
+        ]
+      },
+      "Model evaluation": {
+        "score": 2,
+        "evidence": [
+          "Akulian Lab · UNC Chapel Hill"
+        ]
+      }
+    },
+    "score": 3
+  },
+  "Mechatronics": {
+    "subskills": {
+      "Arduino": {
+        "score": 1,
+        "evidence": []
+      },
+      "ESP32": {
+        "score": 1,
+        "evidence": []
+      },
+      "Circuit wiring": {
+        "score": 1,
+        "evidence": []
+      }
+    },
+    "score": 1
+  },
+  "Research & testing": {
+    "subskills": {
+      "Prototype testing": {
+        "score": 3,
+        "evidence": [
+          "FIRST Robotics Team 5160",
+          "TiMED · HackGT 13"
+        ]
+      },
+      "Data analysis": {
+        "score": 2,
+        "evidence": [
+          "Akulian Lab · UNC Chapel Hill"
+        ]
+      },
+      "PyMOL": {
+        "score": 3,
+        "evidence": [
+          "Carter Lab · UNC Chapel Hill"
+        ]
+      }
+    },
+    "score": 3
+  }
+}

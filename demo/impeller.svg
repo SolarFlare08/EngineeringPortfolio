@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240" fill="none">
+<defs>
+ <pattern id="grid" patternUnits="userSpaceOnUse" width="16" height="16"><path d="M0 16V0H16" stroke="#c9def3"/></pattern>
+ <path id="blade" d="M34 0Q43 -61 98 -40L97 -33Q55 -48 39 7Z" fill="#84b8ff"/>
+</defs>
+<rect width="560" height="240" fill="#eff6ff"/><rect width="560" height="240" fill="url(#grid)"/>
+<g transform="translate(284 120)" stroke="#174eae" stroke-width="1.7">
+<circle r="108" fill="#dcecff"/><circle r="103"/><circle r="40"/><circle r="27" fill="white"/><circle r="21"/>
+<use href="#blade" transform="rotate(0)"/>
+<use href="#blade" transform="rotate(30)"/>
+<use href="#blade" transform="rotate(60)"/>
+<use href="#blade" transform="rotate(90)"/>
+<use href="#blade" transform="rotate(120)"/>
+<use href="#blade" transform="rotate(150)"/>
+<use href="#blade" transform="rotate(180)"/>
+<use href="#blade" transform="rotate(210)"/>
+<use href="#blade" transform="rotate(240)"/>
+<use href="#blade" transform="rotate(270)"/>
+<use href="#blade" transform="rotate(300)"/>
+<use href="#blade" transform="rotate(330)"/>
+<path stroke-width="1" stroke-dasharray="12 4 3 4" d="M-225 0H225M0 -120V120"/>
+<path d="M66 -60L117 -92H184M-38 16L-123 75H-180"/><circle cx="66" cy="-60" r="3"/><circle cx="-38" cy="16" r="3"/></g>
+<g font-family="monospace" font-size="13" fill="#174eae"><text x="401" y="21">VANE</text><text x="105" y="188">HUB</text></g></svg>

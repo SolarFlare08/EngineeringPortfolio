@@ -1,0 +1,124 @@
+# Editing Steve’s portfolio together
+
+Start with [README](README.md) to install Node dependencies. You can edit all personal content without touching the Astro pages. Use a plain text editor or IntelliJ. Change one thing, save, then check it in a browser.
+
+## A first edit in five minutes
+
+1. Open the repository folder in PowerShell. Run `npm.cmd run dev -- --host 127.0.0.1 --port 4330`. If Steve already has it running on this computer, just open the existing local URL.
+2. Open [content/profile.json](content/profile.json). Find the sentence after `"about"`. Change the text between the quotation marks. Save the file.
+3. Refresh the homepage. Scroll to About me. Read more opens the full biography in a separate tab. Edit `more` for the longer text. Type `\n\n` between paragraphs in that JSON string.
+4. If the page shows a parsing error, undo the last edit and check commas and quotation marks. JSON uses double quotes. Separate entries with commas and leave the last one without a comma.
+5. Restart Astro after adding files or changing Markdown. Use Ctrl+C in the terminal that started it, then repeat step 1.
+
+## Who edits what
+
+Agree on which file each person is editing before starting. Two people editing profile.json at once can accidentally overwrite each other. If you're using Git, run `git status --short` before and after editing. Review `git diff` for existing files and inspect new files separately. Include new JSON, images and Markdown with the change that references them. Don't commit node_modules, checks or dist. Never put sensitive files in the repository, including draft folders.
+
+| What you see | Where to edit |
+| --- | --- |
+| Intro, About, portrait, contact, interests, downloads | [content/profile.json](content/profile.json) |
+| Latest updates | [content/updates.json](content/updates.json) plus dated projects and notes |
+| Timeline | [content/experience.json](content/experience.json) |
+| Skill levels, evidence, certificates | skills and certifications inside profile.json |
+| Project or notebook page | [README instructions](README.md#add-work) and [templates](templates/) |
+| Color choices | Top of [src/theme.css](src/theme.css) |
+
+## What is private and what ships
+
+The development preview combines real records with local examples in [demo](demo/). The build skips demo records, draft projects, draft notes and draft updates. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
+
+## Timeline
+
+Each object in [content/experience.json](content/experience.json) represents a role. See [preview roles](demo/experience.json) for Steve's résumé-based examples. To promote one, check the wording, move the object into the real array and remove the matching preview entry. Replace any demo image with an approved file under content, or remove image, alt and caption. Dates are display text. Current roles come first, then array order. Keep the newest entry first within each group.
+
+```json
+{
+  "role": "Role title",
+  "organization": "Organization name",
+  "dates": "Month year – Present",
+  "current": true,
+  "summary": "My work",
+  "expanded": true,
+  "body": "Explain what you built or tested and what changed.",
+  "image": "images/fixture.webp",
+  "alt": "Fixture clamped to a bench for testing",
+  "caption": "First bench test",
+  "url": "https://example.org/",
+  "linkText": "Team site",
+  "projects": ["fixture"]
+}
+```
+
+The image, caption, link, summary, expanded state and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. The arrows appear only when the timeline overflows. Swipe on a phone or focus the timeline and use the arrow keys.
+
+## Latest updates
+
+The three newest dated entries appear under the intro. Notebook entries already have dates. Add a quoted `date: '2026-10-01'` to a project's Markdown header to include it. The separate `dates` field describes the project's duration. For a standalone announcement edit [content/updates.json](content/updates.json). A link is optional. Use a full HTTPS address or a local path starting with a slash.
+
+```json
+[
+  {
+    "date": "2026-10-01",
+    "title": "Replace with an actual update",
+    "url": "/projects/",
+    "draft": true
+  }
+]
+```
+
+## Skill levels and evidence
+
+Use [demo/skills.json](demo/skills.json) as a structure reference. The scores there are illustrative. **Steve should choose his own ratings.** Inside the profile's skills object, add one entry per category. This example shows the shape only.
+
+```json
+{
+  "Programming": {
+    "score": 2,
+    "subskills": {
+      "Python": { "score": 3, "evidence": ["fixture", "Lab name"] },
+      "MATLAB": { "evidence": [] }
+    }
+  }
+}
+```
+
+The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use whole numbers from 0 to 4. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links. Adding any real skill replaces the entire sample skill set.
+
+## Certificates and interests
+
+Fill the certifications array with records like this. Replace the example values. Use your actual earned date. Omit any fields you don't have.
+
+```json
+{
+  "title": "Certified SOLIDWORKS Associate (CSWA)",
+  "issuer": "Dassault Systèmes",
+  "date": "Month year",
+  "image": "images/cswa-preview.webp",
+  "file": "cswa.pdf"
+}
+```
+
+Put the preview image and PDF under content at the paths shown. An optional `url` to the issuer's verification page takes priority over the PDF. Hover or focus enlarges the thumbnail on desktop. A click opens the link, PDF or full image. Without a real entry, development shows a placeholder and production omits the section.
+
+Each entry in interests can be a name or an object. For example, replace `"Clarinet"` with `{"name":"Clarinet","url":"https://example.org/recital"}` using a real link. Pick a performance, photo gallery or other work you're happy to share. Leave interests as plain text until you have something to show.
+
+## Check your work
+
+With development running, open another PowerShell window in this folder. These optional browser checks use Microsoft Edge on Windows.
+
+```powershell
+npm.cmd test
+```
+
+For another port, use `npm.cmd test -- http://127.0.0.1:4321/` with the trailing slash. Review checks/home-1360.jpg and checks/home-390.jpg. Test any external destination by hand. The script checks local destinations and selected interactions.
+
+Before sharing, run the following and open the printed URL. Check that demo pages, unfinished work and sample scores are gone.
+
+```powershell
+npm.cmd run build
+npm.cmd run preview
+```
+
+## For code changes
+
+[src/data.ts](src/data.ts) collects content and registers every referenced asset for the static media route. The main Astro route in src/pages controls navigation and page order. Experience, Skills, Certifications, Updates and Interests each have their own Astro component in src. Use `npm.cmd run format` for consistent code layout. See [ROADMAP](ROADMAP.md) for deferred features.

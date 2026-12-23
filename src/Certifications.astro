@@ -1,0 +1,97 @@
+---
+import { certs } from './data'
+---
+
+{
+  certs.length > 0 && (
+    <div id="certifications">
+      <h3>Certifications</h3>
+      {certs.map((c) => (
+        <div class="credential">
+          <div>
+            <strong>{c.title}</strong>
+            <div>{c.issuer}</div>
+            <div class="date">Date earned · {c.date || '—'}</div>
+          </div>
+          {c.link || c.image ? (
+            <a href={c.link || c.image} target="_blank" rel="noopener">
+              {c.image && <img src={c.image} alt={c.title} />}
+              {c.sample ? 'View placeholder' : 'View certificate'} ↗
+            </a>
+          ) : (
+            <div class="sheet" role="img" aria-label="Certificate image placeholder">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+<style>
+  #certifications {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .credential {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 0 18px;
+  }
+  .date {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  a {
+    display: block;
+    position: relative;
+    font-size: 14px;
+  }
+  img,
+  .sheet {
+    width: 140px;
+    aspect-ratio: 1.5;
+    object-fit: contain;
+  }
+  img {
+    margin-bottom: 6px;
+  }
+  a:is(:hover, :focus) img {
+    position: relative;
+    z-index: 2;
+    transform: scale(2);
+    transform-origin: bottom right;
+    background: var(--paper);
+    box-shadow: 0 4px 24px #0002;
+  }
+  .sheet {
+    border: 4px double var(--line);
+    background: var(--surface);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+  }
+  .sheet span {
+    height: 2px;
+    width: 60%;
+    background: var(--line);
+  }
+  .sheet span:first-child {
+    width: 32%;
+    background: var(--accent);
+  }
+  .sheet span:last-child {
+    width: 42%;
+  }
+  @media (max-width: 650px) {
+    a:is(:hover, :focus) img {
+      transform: none;
+    }
+  }
+</style>

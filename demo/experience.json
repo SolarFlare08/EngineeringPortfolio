@@ -1,0 +1,48 @@
+[
+  {
+    "dates": "Sep 2026 – Present",
+    "role": "Turbomachinery Engineer",
+    "organization": "Yellow Jacket Space Program",
+    "body": "I prepared tutorial geometry and built practice meshes in STAR-CCM+ to learn how to analyze flow through a pump.",
+    "current": true,
+    "url": "https://www.gtspaceprogram.com/",
+    "image": "impeller.svg",
+    "alt": "Illustrative pump impeller diagram",
+    "caption": "Illustration · pump impeller"
+  },
+  {
+    "dates": "2026",
+    "role": "Mechanical Lead",
+    "organization": "TiMED · HackGT 13",
+    "body": "I designed the pill dispenser’s custom parts in SOLIDWORKS and 3D printed them. I tested four capsule sizes and two tablet shapes.",
+    "current": false
+  },
+  {
+    "dates": "2024 – 2026",
+    "role": "Mechanical Subteam",
+    "organization": "FIRST Robotics Team 5160",
+    "body": "I built and tested two launcher designs and chose a polycord handoff that held up in competition.",
+    "current": false
+  },
+  {
+    "dates": "May 2025 – Feb 2026",
+    "role": "Research Intern",
+    "organization": "Akulian Lab · UNC Chapel Hill",
+    "body": "I led a study using data from 1,599 patients to compare five models for predicting pleural fluid culture results.",
+    "current": false
+  },
+  {
+    "dates": "2024 – 2026",
+    "role": "Research Intern",
+    "organization": "Carter Lab · UNC Chapel Hill",
+    "body": "I used Python to compare sequences and PyMOL to visualize protein structures.",
+    "current": false
+  },
+  {
+    "dates": "2023 – 2024",
+    "role": "Independent Research",
+    "organization": "CT scan classification",
+    "body": "I built a Python pipeline to train and evaluate classifiers and documented the results in a paper.",
+    "current": false
+  }
+]

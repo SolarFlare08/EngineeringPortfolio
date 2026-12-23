@@ -1,84 +1,358 @@
 ---
-import {p,preview,photo,resume,portfolio,contact,base,projects,notes,featured} from '../data'
-import experience from '../../content/experience.json'
-import samples from '../../demo/experience.json'
+import {
+  p,
+  preview,
+  photo,
+  resume,
+  portfolio,
+  contact,
+  base,
+  projects,
+  notes,
+  featured,
+  records,
+} from '../data'
+import Updates from '../Updates.astro'
+import Experience from '../Experience.astro'
+import Interests from '../Interests.astro'
 import Visual from '../Visual.astro'
 import Skills from '../Skills.astro'
 import '@fontsource-variable/manrope/index.css'
 import '../theme.css'
-export function getStaticPaths(){
-return [undefined,'projects','notebook',...projects.map(x=>'projects/'+x.slug),...notes.map(x=>'notebook/'+x.slug)].map(route=>({params:{route}}))
+export function getStaticPaths() {
+  return [
+    undefined,
+    'about',
+    'projects',
+    'notebook',
+    ...projects.map((x) => 'projects/' + x.slug),
+    ...notes.map((x) => 'notebook/' + x.slug),
+  ].map((route) => ({ params: { route } }))
 }
-const [type,slug]=(Astro.params.route||'').split('/')
-const project=type==='projects', list=project?projects:notes, item=list.find(x=>x.slug===slug)
-const title=item?.title||(type?(project?'Projects':'Notebook'):p.name)
-const related=project?notes.filter(x=>x.project===slug):projects.filter(x=>x.slug===item?.project)
-const records:any[]=[...(preview?samples:[]),...experience].sort((a,b)=>Number(b.current)-Number(a.current))
+const [type, slug] = (Astro.params.route || '').split('/')
+const project = type === 'projects',
+  list = project ? projects : notes,
+  item = list.find((x) => x.slug === slug)
+const title =
+  type === 'about'
+    ? 'About me'
+    : item?.title || (type ? (project ? 'Projects' : 'Notebook') : p.name)
+const related = project
+  ? notes.filter((x) => x.project === slug)
+  : projects.filter((x) => x.slug === item?.project)
 ---
-<!doctype html><html lang="en"><head><link rel="icon" href="data:,"/><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>{title} · Engineering Portfolio</title>
-<script is:inline>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script>
-</head><body>
-<header><nav><a class="brand" href={base}>{p.name}<em>.</em></a>
-<div><a href={base+'#about'}>About</a><a href={base+'projects/'}>Projects</a>{records.length>0&&<a href={base+'#experience'}>Experience</a>}<a href={base+'#skills'}>Skills</a><a href={base+'notebook/'}>Notebook</a>{contact&&<a href={base+'#contact'}>Contact</a>}</div>
-<button id="theme" aria-label="Toggle dark theme"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg></button></nav></header>
-<main>
-{!type?<Fragment>
-<div class="hero">
-<div><small><i></i> Mechanical Engineering</small><h1>{p.name}<em>.</em></h1>
-<p>{p.intro}</p>
-<a class="cta" href={base+'projects/'}>View projects <span>↗</span></a>{resume&&<a download href={resume}>Résumé ↓</a>}
-</div>
-{featured.length>0&&<div class="show">
-{featured.map((x,i)=><div class="panel" hidden={i!==0}>
-<Visual item={x}/>
-<a class="caption" href={x.url}><small>Fig. 0{i+1}</small> {x.caption||x.title} ↗ <b>{x.model==='sample'?'Viewer demo':x.label}</b></a>
-</div>)}
-<div class="strip">{featured.map((x,i)=><button aria-label={x.title} aria-pressed={i===0?'true':'false'}><img src={x.image} alt=""/></button>)}</div>
-</div>}
-</div>
-<section id="about">
-<div class="portrait">{photo?<img src={photo} alt={p.name}/>:preview?<small>Portrait placeholder</small>:<strong>GT</strong>}</div>
-<div><h2>About me</h2><p>{p.about}</p>{p.more&&<details class="more"><summary>Read more</summary><p>{p.more}</p></details>}
-{notes.length>0&&<p><a href={notes[0].url}>Latest note · {notes[0].label} {notes[0].title} ↗</a></p>}</div></section>
-{records.length>0&&<section id="experience"><h2>Experience</h2>{preview&&<small>Résumé preview · scroll for earlier roles</small>}<div class="timeline" tabindex="0" role="region" aria-label="Experience timeline">{records.map((x,i)=><details open={i===0}><summary><time>{x.dates}</time><strong>{x.role}</strong> {x.organization}</summary><p>{x.body}</p>{projects.filter(y=>x.projects?.includes(y.slug)).map(y=><a href={y.url}>{y.title} ↗ </a>)}</details>)}</div></section>}
-<Skills/>
-{p.awards.length>0&&<section><h2>Awards & certifications</h2>{p.awards.map(x=><p><a href={x.url}>{x.title}</a> · {x.issuer} {x.date}</p>)}</section>}
-<section><h2>Beyond engineering</h2>{p.interests.join('　 /　 ')}</section>
-{contact&&<section id="contact"><h2>Contact & downloads</h2>{p.email&&<a href={'mailto:'+p.email}>{p.email} ↗ </a>}{['LinkedIn','GitHub'].map(k=>p[k]&&<a href={p[k]}>{k} ↗ </a>)}{resume&&<a download href={resume}>Résumé ↓ </a>}{portfolio&&<a download href={portfolio}>Engineering portfolio ↓</a>}</section>}
-</Fragment>:item?<article>
-<a href={base+type+'/'}>← {type}</a><h1>{title}</h1><small>{item.label} {item.date} {item.tags?.join(' / ')} {item.discipline} {item.status}</small>
-{project&&<Fragment><Visual item={item}/>
-{['objective','role','outcome','dates','team size','constraints','tools'].map(k=>item[k]&&<p><strong>{k} </strong> {String(item[k]).replaceAll(',',', ')}</p>)}
-{Object.entries(item.specs||{}).map(([k,v])=><p>{k} · {String(v)}</p>)}
-<div>{item.sections.map((s,i)=><a href={'#part'+i}>{s.title}　</a>)}</div></Fragment>}
-<div set:html={item.html}/>
-{item.sections.map((s,i)=><section id={'part'+i}><h2>{s.title}</h2><div set:html={s.html}/>
-{s.image&&<figure><Visual item={s}/>{s.caption}</figure>}
-{s.tests?.length>0&&<div class="scroll"><table><thead><tr>{['Requirement','Target','Measured','Units','Status'].map(k=><th>{k}</th>)}</tr></thead><tbody>{s.tests.map(row=><tr>{[0,1,2,3,4].map(j=><td>{j===4&&row[2]==null?'Untested':row[j]??(j===4?'Unknown':'—')}</td>)}</tr>)}</tbody></table></div>}
-{s.links?.map(([name,url])=><a href={url}>{name} ↗ </a>)}</section>)}
-{related.map(x=><p><a href={x.url}>Related · {x.title} ↗</a></p>)}
-</article>:<article class="index"><small><i></i> {p.name}</small><h1>{title}</h1>
-{project&&list.length>0&&<form>{['discipline','status'].map(k=><select aria-label={k}><option value="">All {k==='status'?'statuses':'disciplines'}</option>{[...new Set(list.map(x=>x[k]))].map(v=><option>{v}</option>)}</select>)}<button type="reset">Reset ↺</button></form>}
-<p id="empty" hidden={!!list.length}>{list.length?'No matches. Reset the filters to see all projects.':'I’ll share my '+(project?'project case studies':'engineering notes')+' here as they’re ready.'}</p>
-<div class:list={{grid:project}}>{list.map(x=><a class="entry" href={x.url} data-d={x.discipline} data-s={x.status}>{project&&<img src={x.image} alt=""/>}<small>{x.label} · {x.date||x.discipline} {x.status||x.tags?.join(' / ')}</small><h3>{x.title} ↗</h3></a>)}</div></article>}
-</main><footer>{p.name}　 /　 Georgia Tech</footer>
-<script>
-document.querySelector('#theme').onclick=()=>{localStorage.theme=document.documentElement.classList.toggle('dark')?'dark':'light'}
-const buttons=document.querySelectorAll('.strip button')
-buttons.forEach((b,i)=>b.addEventListener('click',()=>{
- buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))
- document.querySelectorAll<HTMLElement>('.panel').forEach((x,j)=>x.hidden=i!==j)
-}))
-const form=document.querySelector('form')
-function filter(){
- const [d,s]=document.querySelectorAll('select')
- document.querySelectorAll<HTMLElement>('.entry').forEach(x=>x.hidden=!!((d.value&&x.dataset.d!==d.value)||(s.value&&x.dataset.s!==s.value)))
- document.querySelector('#empty').toggleAttribute('hidden',!!document.querySelector('.entry:not([hidden])'))
-}
-form?.addEventListener('change',filter)
-form?.addEventListener('reset',()=>{document.querySelectorAll('select').forEach(x=>x.value='');filter()})
-document.querySelectorAll<HTMLImageElement>('article p img').forEach(img=>{const a=document.createElement('a');a.href=img.src;a.target='_blank';img.replaceWith(a);a.append(img)})
-</script></body></html>
 
-
-
+<!doctype html>
+<html lang="en">
+  <head
+    ><link rel="icon" href="data:," /><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width"
+    /><title>{title} · Engineering Portfolio</title>
+    <script is:inline>
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.theme === 'dark')
+      } catch {}
+    </script>
+  </head><body>
+    <header>
+      <nav>
+        <a class="brand" href={base}>{p.name}</a>
+        <div>
+          <a href={base + '#about'}>About</a><a href={base + 'projects/'}>Projects</a>{
+            records.length > 0 && <a href={base + '#experience'}>Experience</a>
+          }<a href={base + '#skills'}>Skills</a><a href={base + 'notebook/'}>Notebook</a>{
+            contact && <a href={base + '#contact'}>Contact</a>
+          }
+        </div>
+        <button id="theme" aria-label="Toggle dark theme"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"></path></svg
+          ></button>
+      </nav>
+    </header>
+    <main>
+      {
+        !type ? (
+          <Fragment>
+            <div class="hero">
+              <div>
+                <>
+                  <small>Mechanical Engineering · Georgia Tech</small>
+                  <h1>{p.name}</h1>
+                </>
+                <p>{p.intro}</p>
+                <a class="cta" href={base + 'projects/'}>
+                  View projects <span>→</span>
+                </a>
+                {resume && (
+                  <a download href={resume}>
+                    Résumé ↓
+                  </a>
+                )}
+              </div>
+              {featured.length > 0 && (
+                <div class="show">
+                  {featured.map((x, i) => (
+                    <div class="panel" hidden={i !== 0}>
+                      <Visual item={x} />
+                      <a class="caption" href={x.url}>
+                        <small>Fig. 0{i + 1}</small> {x.caption || x.title} ↗{' '}
+                        <b>{x.model === 'sample' ? 'Viewer demo' : x.label}</b>
+                      </a>
+                    </div>
+                  ))}
+                  <div class="strip">
+                    {featured.map((x, i) => (
+                      <button aria-label={x.title} aria-pressed={i === 0 ? 'true' : 'false'}>
+                        <img src={x.image} alt="" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <Updates />
+            <section id="about" class:list={{ unpictured: !photo && !preview }}>
+              {photo ? (
+                <div class="portrait">
+                  <img src={photo} alt={p.name} />
+                </div>
+              ) : preview ? (
+                <div class="portrait">
+                  <small>Portrait placeholder</small>
+                </div>
+              ) : null}
+              <div>
+                <>
+                  <h2>About me</h2>
+                  <p>{p.about}</p>
+                </>
+                <a
+                  href={base + 'about/'}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Read more about me in a new tab"
+                >
+                  Read more ↗
+                </a>
+              </div>
+            </section>
+            <Experience />
+            <Skills />
+            {p.awards.length > 0 && (
+              <section>
+                <h2>Awards</h2>
+                {p.awards.map((x) => (
+                  <p>
+                    <a href={x.url}>{x.title}</a> · {x.issuer} {x.date}
+                  </p>
+                ))}
+              </section>
+            )}
+            <Interests />
+            {contact && (
+              <section id="contact">
+                <h2>Contact & downloads</h2>
+                {p.email && <a href={'mailto:' + p.email}>{p.email} ↗ </a>}
+                {['LinkedIn', 'GitHub'].map((k) => p[k] && <a href={p[k]}>{k} ↗ </a>)}
+                {resume && (
+                  <a download href={resume}>
+                    Résumé ↓{' '}
+                  </a>
+                )}
+                {portfolio && (
+                  <a download href={portfolio}>
+                    Engineering portfolio ↓
+                  </a>
+                )}
+              </section>
+            )}
+          </Fragment>
+        ) : type === 'about' ? (
+          <article class="biography">
+            <a href={base}>← Home</a>
+            <h1>About me</h1>
+            {photo && <img src={photo} alt={p.name} />}
+            <p>{p.intro}</p>
+            <p>{p.about}</p>
+            {p.more?.split('\n\n').map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {p.focus && (
+              <p>
+                <strong>Current focus</strong> {p.focus}
+              </p>
+            )}
+            <a href={base + 'projects/'}>View projects →</a>
+            <Interests />
+          </article>
+        ) : item ? (
+          <article>
+            <>
+              <a href={base + type + '/'}>← {type}</a>
+              <h1>{title}</h1>
+              <small>
+                {item.label} {item.date} {item.tags?.join(' / ')} {item.discipline} {item.status}
+              </small>
+            </>
+            {project && (
+              <Fragment>
+                <Visual item={item} />
+                {['objective', 'role', 'outcome', 'dates', 'team size', 'constraints', 'tools'].map(
+                  (k) =>
+                    item[k] && (
+                      <p>
+                        <strong>{k} </strong> {String(item[k]).replaceAll(',', ', ')}
+                      </p>
+                    ),
+                )}
+                {Object.entries(item.specs || {}).map(([k, v]) => (
+                  <p>
+                    {k} · {String(v)}
+                  </p>
+                ))}
+                <div>
+                  {item.sections.map((s, i) => (
+                    <a href={'#part' + i}>{s.title}　</a>
+                  ))}
+                </div>
+              </Fragment>
+            )}
+            <div set:html={item.html} />
+            {item.sections.map((s, i) => (
+              <section id={'part' + i}>
+                <h2>{s.title}</h2>
+                <div set:html={s.html} />
+                {s.image && (
+                  <figure>
+                    <Visual item={s} />
+                    {s.caption}
+                  </figure>
+                )}
+                {s.tests?.length > 0 && (
+                  <div class="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {['Requirement', 'Target', 'Measured', 'Units', 'Status'].map((k) => (
+                            <th>{k}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {s.tests.map((row) => (
+                          <tr>
+                            {[0, 1, 2, 3, 4].map((j) => (
+                              <td>
+                                {j === 4 && row[2] == null
+                                  ? 'Untested'
+                                  : (row[j] ?? (j === 4 ? 'Unknown' : '—'))}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {s.links?.map(([name, url]) => (
+                  <a href={url}>{name} ↗ </a>
+                ))}
+              </section>
+            ))}
+            {related.map((x) => (
+              <p>
+                <a href={x.url}>Related · {x.title} ↗</a>
+              </p>
+            ))}
+          </article>
+        ) : (
+          <article class="index">
+            <>
+              <small>
+                <i /> {p.name}
+              </small>
+              <h1>{title}</h1>
+            </>
+            {project && list.length > 0 && (
+              <form>
+                {['discipline', 'status'].map((k) => (
+                  <select aria-label={k}>
+                    <option value="">All {k === 'status' ? 'statuses' : 'disciplines'}</option>
+                    {[...new Set(list.map((x) => x[k]))].map((v) => (
+                      <option>{v}</option>
+                    ))}
+                  </select>
+                ))}
+                <button type="reset">Reset ↺</button>
+              </form>
+            )}
+            <p id="empty" hidden={!!list.length}>
+              {list.length
+                ? 'No matches. Reset the filters to see all projects.'
+                : 'I’ll share my ' +
+                  (project ? 'project case studies' : 'engineering notes') +
+                  ' here as they’re ready.'}
+            </p>
+            <div class:list={{ grid: project }}>
+              {list.map((x) => (
+                <a class="entry" href={x.url} data-d={x.discipline} data-s={x.status}>
+                  {project && <img src={x.image} alt="" />}
+                  <small>
+                    {x.label} · {x.date || x.discipline} {x.status || x.tags?.join(' / ')}
+                  </small>
+                  <h3>{x.title} ↗</h3>
+                </a>
+              ))}
+            </div>
+          </article>
+        )
+      }
+    </main><footer>{p.name}　 /　 Georgia Tech</footer>
+    <script>
+      document.querySelector('#theme').onclick = () => {
+        localStorage.theme = document.documentElement.classList.toggle('dark') ? 'dark' : 'light'
+      }
+      const buttons = document.querySelectorAll('.strip button')
+      buttons.forEach((b, i) =>
+        b.addEventListener('click', () => {
+          buttons.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)))
+          document.querySelectorAll<HTMLElement>('.panel').forEach((x, j) => (x.hidden = i !== j))
+        }),
+      )
+      const form = document.querySelector('form')
+      function filter() {
+        const [d, s] = document.querySelectorAll('select')
+        document
+          .querySelectorAll<HTMLElement>('.entry')
+          .forEach(
+            (x) =>
+              (x.hidden = !!(
+                (d.value && x.dataset.d !== d.value) ||
+                (s.value && x.dataset.s !== s.value)
+              )),
+          )
+        document
+          .querySelector('#empty')
+          .toggleAttribute('hidden', !!document.querySelector('.entry:not([hidden])'))
+      }
+      form?.addEventListener('change', filter)
+      form?.addEventListener('reset', () => {
+        document.querySelectorAll('select').forEach((x) => (x.value = ''))
+        filter()
+      })
+      document.querySelectorAll<HTMLImageElement>('article p img').forEach((img) => {
+        const a = document.createElement('a')
+        a.href = img.src
+        a.target = '_blank'
+        img.replaceWith(a)
+        a.append(img)
+      })
+    </script></body>
+</html>

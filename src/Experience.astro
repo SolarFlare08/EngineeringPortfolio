@@ -1,0 +1,184 @@
+---
+import { records, projects } from './data'
+---
+
+{
+  records.length > 0 && (
+    <section id="experience">
+      <div class="section-title">
+        <h2>Experience</h2>
+        <div class="arrows" hidden>
+          <button aria-controls="roles" aria-label="Previous experience">
+            ←
+          </button>
+          <button aria-controls="roles" aria-label="Next experience">
+            →
+          </button>
+        </div>
+      </div>
+      <ol id="roles" tabindex="0" aria-label="Experience timeline">
+        {records.map((x) => (
+          <li>
+            <time>{x.dates}</time>
+            <h3>{x.role}</h3>
+            <div class="organization">{x.organization}</div>
+            <details open={x.expanded ?? true}>
+              <summary>{x.summary || 'My work'}</summary>
+              <p>{x.body}</p>
+            </details>
+            {x.image && (
+              <figure>
+                <a href={x.url || x.image} target="_blank" rel="noopener">
+                  <img loading="lazy" src={x.image} alt={x.alt || x.organization} />
+                </a>
+                {x.caption && <figcaption>{x.caption}</figcaption>}
+              </figure>
+            )}
+            {x.url && (
+              <a href={x.url} target="_blank" rel="noopener">
+                {x.linkText || 'Official site'} ↗
+              </a>
+            )}
+            {projects
+              .filter((y) => x.projects?.includes(y.slug))
+              .map((y) => (
+                <a href={y.url}>{y.title} →</a>
+              ))}
+            {x.demo && <small>Preview</small>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+<script>
+  const rail = document.querySelector<HTMLOListElement>('#roles')
+  const arrows = document.querySelector<HTMLElement>('#experience .arrows')
+  if (rail && arrows) {
+    const [prev, next] = arrows.querySelectorAll('button')
+    const sync = () => {
+      arrows.hidden = rail.scrollWidth <= rail.clientWidth + 1
+      prev.disabled = rail.scrollLeft < 2
+      next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2
+    }
+    function step(direction: number) {
+      rail!.scrollBy({ left: direction * rail!.children[0].getBoundingClientRect().width })
+    }
+    prev.onclick = () => step(-1)
+    next.onclick = () => step(1)
+    rail.onscroll = sync
+    new ResizeObserver(sync).observe(rail)
+    sync()
+  }
+</script>
+<style>
+  .arrows button {
+    font-size: 26px;
+    padding: 0 12px;
+  }
+  button:disabled {
+    opacity: 0.3;
+    cursor: default;
+    color: var(--ink);
+  }
+  ol {
+    display: flex;
+    overflow-x: auto;
+    list-style: none;
+    padding: 0 0 22px;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--line) transparent;
+  }
+  li {
+    flex: 0 0 33.333%;
+    scroll-snap-align: start;
+    position: relative;
+    padding-right: 35px;
+  }
+  li:only-child {
+    flex-basis: 100%;
+    max-width: 640px;
+  }
+  time {
+    display: block;
+    color: var(--accent);
+    font:
+      14px Consolas,
+      monospace;
+    margin-bottom: 44px;
+  }
+  li:before,
+  li:after {
+    content: '';
+    position: absolute;
+    top: 37px;
+    left: 0;
+  }
+  li:before {
+    width: 100%;
+    border-top: 1px solid var(--accent);
+  }
+  li:after {
+    background: var(--accent);
+    width: 10px;
+    height: 10px;
+    top: 32px;
+    border-radius: 50%;
+  }
+  h3 {
+    font-size: 23px;
+    letter-spacing: -0.03em;
+    margin: 0 0 6px;
+  }
+  .organization {
+    color: var(--muted);
+  }
+  figure {
+    margin: 18px 0 0;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 2.33;
+    object-fit: contain;
+    background: var(--surface);
+  }
+  figcaption,
+  small {
+    font-size: 10px;
+    margin-top: 6px;
+  }
+  details {
+    border: 0;
+    padding: 14px 0 8px;
+  }
+  summary {
+    font-weight: 700;
+  }
+  p {
+    margin: 6px 0;
+    font-size: 16px;
+  }
+  li > a {
+    display: block;
+    margin-bottom: 8px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    ol {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (max-width: 1000px) {
+    li {
+      flex-basis: 50%;
+    }
+  }
+  @media (max-width: 640px) {
+    li {
+      flex-basis: 88%;
+      padding-right: 22px;
+    }
+    .arrows button {
+      padding: 0 6px;
+    }
+  }
+</style>
