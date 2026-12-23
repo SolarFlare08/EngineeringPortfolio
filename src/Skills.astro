@@ -1,6 +1,5 @@
 ---
-import { p, projects, preview, certs } from './data'
-import samples from '../demo/skills.json'
+import { p, projects, certs } from './data'
 import Certifications from './Certifications.astro'
 const names = [
   'Mechanical design',
@@ -10,11 +9,10 @@ const names = [
   'Mechatronics',
   'Research & testing',
 ]
-const demo = preview && !Object.keys(p.skills).length
-const rows = names.map((name) => (demo ? samples : p.skills)[name] || {})
+const rows = names.map((name) => p.skills[name] || {})
 const levels = ['No experience', 'Novice', 'Developing', 'Proficient', 'Advanced']
 function level(n: number) {
-  if (n == null) return 'Unrated'
+  if (n == null) return ''
   if (!Number.isInteger(n) || !levels[n])
     throw Error('Skill scores must be whole numbers from 0 to 4')
   return levels[n]
@@ -26,132 +24,126 @@ const scored = rows.every((row) => row.score != null)
 ---
 
 <section id="skills">
-  <div class="section-title">
-    <h2>Skills</h2>
-    {certs.length > 0 && <a href="#certifications">Certifications ↓</a>}
+  <h2>Skills</h2>
+  {certs.length > 0 && <a href="#certifications">Certifications ↓</a>}
+  <div class="radar">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      {
+        [30, 60, 90, 120].map((r) => (
+          <polygon
+            points={rows.map((_, i) => point(i, r)).join(' ')}
+            fill="none"
+            stroke="var(--line)"
+          />
+        ))
+      }
+      {
+        rows.map((_, i) => (
+          <line
+            x1="150"
+            y1="150"
+            x2={point(i, 120)[0]}
+            y2={point(i, 120)[1]}
+            stroke="var(--line)"
+          />
+        ))
+      }
+      {
+        scored && (
+          <polygon
+            points={rows.map((x, i) => point(i, x.score * 30)).join(' ')}
+            fill="var(--accent)"
+            fill-opacity=".14"
+            stroke="var(--accent)"
+            stroke-width="1.8"
+          />
+        )
+      }
+      {
+        rows.map((row, i) => (
+          <circle
+            cx={point(i, scored ? row.score * 30 : 120)[0]}
+            cy={point(i, scored ? row.score * 30 : 120)[1]}
+            r="4"
+            fill="var(--accent)"
+          />
+        ))
+      }
+    </svg>
+    {
+      names.map((name, i) => (
+        <button class="axis" aria-controls={'skill' + i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="panels" aria-live="polite">
+    {
+      rows.map((x, i) => (
+        <div class="skill" hidden={i !== 0} id={'skill' + i}>
+          <div class="rating">
+            <h3>{names[i]}</h3>
+            {x.score != null && <span>{level(x.score)}</span>}
+          </div>
+          {x.score != null && <meter min="0" max="4" value={x.score} aria-label={names[i]} />}
+          {x.tools && <p>{x.tools}</p>}
+          {Object.entries(x.subskills || {}).map(([name, entry]: [string, any]) => {
+            const refs = Array.isArray(entry) ? entry : entry.evidence || []
+            return (
+              <div class="sub">
+                <div class="rating">
+                  <strong>{name}</strong>
+                  {entry.score != null && <span>{level(entry.score)}</span>}
+                </div>
+                {entry.score != null && (
+                  <meter min="0" max="4" value={entry.score} aria-label={name} />
+                )}
+                {refs.map((ref: string) => {
+                  const project = projects.find((y) => y.slug === ref)
+                  const cert = certs.find(
+                    (c) => c.title === ref || c.title.endsWith('(' + ref + ')'),
+                  )
+                  return (
+                    <div class="source">
+                      {project ? (
+                        <a href={project.url}>{project.title} →</a>
+                      ) : cert ? (
+                        <a href="#certifications">{ref} ↓</a>
+                      ) : (
+                        ref
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })}
+          {projects
+            .filter((y) => x.projects?.includes(y.slug))
+            .map((y) => (
+              <a href={y.url}>{y.title} ↗ </a>
+            ))}
+        </div>
+      ))
+    }
   </div>
   {
-    demo && (
-      <p class="notice">Sample proficiency levels for layout only. These aren’t my ratings.</p>
+    rows.some(
+      (row) =>
+        row.score != null ||
+        Object.values(row.subskills || {}).some((sub: any) => sub.score != null),
+    ) && (
+      <details>
+        <summary>How to read the proficiency scale</summary>
+        <p>
+          0 · No experience. 1 · Novice, following instructions. 2 · Developing, working with
+          occasional help. 3 · Proficient, working independently. 4 · Advanced, handling unfamiliar
+          problems and guiding others.
+        </p>
+      </details>
     )
   }
-  <div class="explorer">
-    <div class="radar">
-      <svg viewBox="0 0 300 300" aria-hidden="true">
-        {
-          [30, 60, 90, 120].map((r) => (
-            <polygon
-              points={rows.map((_, i) => point(i, r)).join(' ')}
-              fill="none"
-              stroke="var(--line)"
-            />
-          ))
-        }
-        {
-          rows.map((_, i) => (
-            <line
-              x1="150"
-              y1="150"
-              x2={point(i, 120)[0]}
-              y2={point(i, 120)[1]}
-              stroke="var(--line)"
-            />
-          ))
-        }
-        {
-          scored && (
-            <polygon
-              points={rows.map((x, i) => point(i, x.score * 30)).join(' ')}
-              fill="var(--accent)"
-              fill-opacity=".14"
-              stroke="var(--accent)"
-              stroke-width="1.8"
-            />
-          )
-        }
-        {
-          rows.map((row, i) => (
-            <circle
-              cx={point(i, scored ? row.score * 30 : 120)[0]}
-              cy={point(i, scored ? row.score * 30 : 120)[1]}
-              r="4"
-              fill="var(--accent)"
-            />
-          ))
-        }
-      </svg>
-      {
-        names.map((name, i) => (
-          <button
-            class="axis"
-            aria-controls={'skill' + i}
-            aria-pressed={i === 0 ? 'true' : 'false'}
-          >
-            {name}
-          </button>
-        ))
-      }
-    </div>
-    <div class="panels" aria-live="polite">
-      {
-        rows.map((x, i) => (
-          <div class="skill" hidden={i !== 0} id={'skill' + i}>
-            <div class="rating">
-              <h3>{names[i]}</h3>
-              <span>{level(x.score)}</span>
-            </div>
-            {x.score != null && <meter min="0" max="4" value={x.score} aria-label={names[i]} />}
-            {x.tools && <p>{x.tools}</p>}
-            {Object.entries(x.subskills || {}).map(([name, entry]: [string, any]) => {
-              const refs = Array.isArray(entry) ? entry : entry.evidence || []
-              return (
-                <div class="sub">
-                  <div class="rating">
-                    <strong>{name}</strong>
-                    <span>{level(entry.score)}</span>
-                  </div>
-                  {entry.score != null && (
-                    <meter min="0" max="4" value={entry.score} aria-label={name} />
-                  )}
-                  {refs.map((ref: string) => {
-                    const project = projects.find((y) => y.slug === ref)
-                    const cert = certs.find(
-                      (c) => c.title === ref || c.title.endsWith('(' + ref + ')'),
-                    )
-                    return (
-                      <div class="source">
-                        {project ? (
-                          <a href={project.url}>{project.title} →</a>
-                        ) : cert ? (
-                          <a href="#certifications">{ref} ↓</a>
-                        ) : (
-                          ref
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              )
-            })}
-            {projects
-              .filter((y) => x.projects?.includes(y.slug))
-              .map((y) => (
-                <a href={y.url}>{y.title} ↗ </a>
-              ))}
-            {!x.tools && !x.subskills && !x.projects?.length && <p>No examples yet</p>}
-          </div>
-        ))
-      }
-    </div>
-  </div>
-  <details>
-    <summary>How to read the proficiency scale</summary>
-    <p>
-      0 · No experience. 1 · Novice, following instructions. 2 · Developing, working with occasional
-      help. 3 · Proficient, working independently. 4 · Advanced, handling unfamiliar problems and
-      guiding others.
-    </p>
-  </details>
   <Certifications />
 </section>
 <script>
@@ -173,21 +165,22 @@ const scored = rows.every((row) => row.score != null)
   })
 </script>
 <style>
-  .explorer {
+  #skills {
     display: grid;
     grid-template-columns: 54% 41%;
-    gap: 5%;
-    align-items: start;
-    margin: 24px 0;
+    column-gap: 5%;
+    align-items: center;
   }
-  .notice {
-    font-size: 14px;
-    margin-top: 0;
+  #skills > a {
+    justify-self: end;
+  }
+  #skills details {
+    grid-column: 1/-1;
   }
   .radar {
     position: relative;
     width: 100%;
-    height: 410px;
+    height: 340px;
   }
   svg {
     width: 65%;
@@ -207,7 +200,7 @@ const scored = rows.every((row) => row.score != null)
     top: 50%;
     transform: translate(-50%, -50%);
     font-size: 15px;
-    font-weight: 680;
+    font-weight: 560;
     line-height: 1.25;
     padding: 6px;
   }
@@ -237,9 +230,8 @@ const scored = rows.every((row) => row.score != null)
     top: 66%;
   }
   .panels {
-    min-height: 410px;
-    border-left: 1px solid var(--line);
-    padding: 12px 0 0 8%;
+    padding: 12px 0;
+    min-height: 260px;
   }
   .rating {
     display: flex;
@@ -250,7 +242,7 @@ const scored = rows.every((row) => row.score != null)
   }
   h3 {
     margin: 0;
-    font-size: 25px;
+    font-size: 30px;
     letter-spacing: -0.035em;
   }
   span {
@@ -304,8 +296,12 @@ const scored = rows.every((row) => row.score != null)
     }
   }
   @media (max-width: 950px) {
-    .explorer {
-      display: block;
+    #skills {
+      grid-template-columns: 1fr auto;
+    }
+    .radar,
+    .panels {
+      grid-column: 1/-1;
     }
     .radar {
       max-width: 570px;
@@ -314,7 +310,7 @@ const scored = rows.every((row) => row.score != null)
     }
     .panels {
       border: 0;
-      border-top: 1px solid var(--line);
+
       padding: 24px 0 0;
       min-height: 0;
     }

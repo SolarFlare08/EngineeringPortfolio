@@ -25,11 +25,18 @@ Agree on which file each person is editing before starting. Two people editing p
 
 ## What is private and what ships
 
-The development preview combines real records with local examples in [demo](demo/). The build skips demo records, draft projects, draft notes and draft updates. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
+Both versions use content/. Development also shows draft projects, notes and updates. The older demo/ folder is ignored. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
+
+## Filling the empty image slots
+
+- Start with [TiMED](content/projects/timed/index.md). Put a photo you own beside index.md, then add `image: dispenser.webp` between the dashed lines using the real filename. The hero, project list and detail page all read this field. Repeat for [FIRST Robotics](content/projects/first-robotics/index.md) and [CT classification](content/projects/ct-classification/index.md). For research, use a figure approved for public release.
+- Use the featured array in profile.json to choose the first image. Remove the image field to return to the marked empty slot. Models still require a poster.
+- Save your headshot as content/portrait.webp and set `"photo": "portrait.webp"` in profile.json.
+- The separate /viewer/ demonstration uses src/viewer/sample.ts and shaft.webp. It is independent of the featured project list.
 
 ## Timeline
 
-Each object in [content/experience.json](content/experience.json) represents a role. See [preview roles](demo/experience.json) for Steve's résumé-based examples. To promote one, check the wording, move the object into the real array and remove the matching preview entry. Replace any demo image with an approved file under content, or remove image, alt and caption. Dates are display text. Current roles come first, then array order. Keep the newest entry first within each group.
+Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` ID in sync with the link in updates.json. Dates are display text. Current roles come first, then array order. Keep the newest entry first within each group.
 
 ```json
 {
@@ -53,7 +60,7 @@ The image, caption, link, summary, expanded state and project list are optional.
 
 ## Latest updates
 
-The three newest dated entries appear under the intro. Notebook entries already have dates. Add a quoted `date: '2026-10-01'` to a project's Markdown header to include it. The separate `dates` field describes the project's duration. For a standalone announcement edit [content/updates.json](content/updates.json). A link is optional. Use a full HTTPS address or a local path starting with a slash.
+The three newest dated entries appear under the intro. Notebook entries already have dates. Add a quoted `date: '2026-10-01'` to a project's Markdown header to include it. The separate `dates` field describes the project's duration. For a month without a known day, use YYYY-MM in updates.json. For a standalone announcement edit [content/updates.json](content/updates.json). A link is optional. Use a full HTTPS address or a local path starting with a slash.
 
 ```json
 [
@@ -68,7 +75,7 @@ The three newest dated entries appear under the intro. Notebook entries already 
 
 ## Skill levels and evidence
 
-Use [demo/skills.json](demo/skills.json) as a structure reference. The scores there are illustrative. **Steve should choose his own ratings.** Inside the profile's skills object, add one entry per category. This example shows the shape only.
+**Steve should choose his own ratings.** Inside the profile's skills object, add one entry per category. This example shows the shape only.
 
 ```json
 {
@@ -82,7 +89,7 @@ Use [demo/skills.json](demo/skills.json) as a structure reference. The scores th
 }
 ```
 
-The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use whole numbers from 0 to 4. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links. Adding any real skill replaces the entire sample skill set.
+The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use whole numbers from 0 to 4. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
 
 ## Certificates and interests
 
@@ -98,7 +105,7 @@ Fill the certifications array with records like this. Replace the example values
 }
 ```
 
-Put the preview image and PDF under content at the paths shown. An optional `url` to the issuer's verification page takes priority over the PDF. Hover or focus enlarges the thumbnail on desktop. A click opens the link, PDF or full image. Without a real entry, development shows a placeholder and production omits the section.
+Put the preview image and PDF under content at the paths shown. An optional `url` to the issuer's verification page takes priority over the PDF. Hover or focus enlarges the thumbnail on desktop. A click opens the link, PDF or full image. With only a title and issuer, the site simply lists them.
 
 Each entry in interests can be a name or an object. For example, replace `"Clarinet"` with `{"name":"Clarinet","url":"https://example.org/recital"}` using a real link. Pick a performance, photo gallery or other work you're happy to share. Leave interests as plain text until you have something to show.
 
@@ -112,7 +119,7 @@ npm.cmd test
 
 For another port, use `npm.cmd test -- http://127.0.0.1:4321/` with the trailing slash. Review checks/home-1360.jpg and checks/home-390.jpg. Test any external destination by hand. The script checks local destinations and selected interactions.
 
-Before sharing, run the following and open the printed URL. Check that demo pages, unfinished work and sample scores are gone.
+Before sharing, run the following and open the printed URL. Check for drafts, unintended personal information and missing images.
 
 ```powershell
 npm.cmd run build

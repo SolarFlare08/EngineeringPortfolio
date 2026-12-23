@@ -45,13 +45,13 @@ try {
     await page.locator('.skill:visible h3').getByText('Mechanical design').waitFor()
     await page.screenshot({ path: 'checks/home-' + width + '.jpg', fullPage: true })
     assert.equal(await page.innerText('.skill:visible h3'), 'Mechanical design')
-    const placeholder = page.locator('#certifications a[href$="certificate.svg"]')
-    if (await placeholder.isVisible()) {
-      await placeholder.hover()
-      const [cert] = await Promise.all([page.waitForEvent('popup'), placeholder.click()])
-      await cert.waitForLoadState()
-      assert.ok(cert.url().endsWith('/certificate.svg'))
-      await cert.close()
+    const previews = page.locator('.strip button')
+    if ((await previews.count()) > 1) {
+      await previews.nth(1).press('Enter')
+      assert.equal(await previews.nth(1).getAttribute('aria-pressed'), 'true')
+      await page.click('.panel:visible figcaption a')
+      assert.ok(page.url().includes('/projects/'))
+      await page.goto(home)
     }
     const internal = await page
       .locator('a[href]')
@@ -64,6 +64,37 @@ try {
       const response = await page.request.get(url)
       assert.ok(response.ok(), url)
     }
+    await page.goto(home + 'projects/')
+    await page.screenshot({ path: 'checks/projects-' + width + '.jpg', fullPage: true })
+    const count = await page.locator('.entry').count()
+    if (count) {
+      await page.locator('select').first().selectOption({ index: 1 })
+      await page.locator('select').last().selectOption({ index: 1 })
+      assert.ok((await page.locator('.entry:visible').count()) >= 1)
+      await page.click('button[type=reset]')
+      assert.equal(await page.locator('.entry:visible').count(), count)
+      await page.locator('.entry').first().click()
+      await page.reload()
+      assert.equal(await overflow(), false)
+      await page.screenshot({ path: 'checks/detail-' + width + '.jpg', fullPage: true })
+    }
+    await page.goto(home + 'viewer/')
+    await page.waitForSelector('canvas')
+    await page.waitForTimeout(300)
+    const frame = () => page.locator('canvas').evaluate((c) => c.toDataURL().length)
+    for (const title of ['Zoom in', 'Zoom out', 'Rotate', 'Reset view']) {
+      const before = await frame()
+      await page.getByLabel(title, { exact: true }).click()
+      assert.notEqual(await frame(), before)
+    }
+    await page.click('#theme')
+    await page.reload()
+    assert.equal(await page.locator('html').getAttribute('class'), 'dark')
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null
+    })
+    await page.reload()
+    assert.ok(await page.locator('.stage img').evaluate((img) => img.naturalWidth))
     console.log(width + 'px passed, ' + internal.length + ' local destinations')
     await page.close()
   }

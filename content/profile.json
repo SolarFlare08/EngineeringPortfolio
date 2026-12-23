@@ -1,6 +1,6 @@
 {
   "name": "Steve Zhong",
-  "intro": "I’m Steve, a mechanical engineering student at Georgia Tech. I like figuring out how a mechanism should work, then building it to see what I missed.",
+  "intro": "I study mechanical engineering at Georgia Tech. I like figuring out how a mechanism should work, then building it to see what I missed.",
   "about": "I’m interested in how propulsion systems can take us farther into space.",
   "focus": "Aerospace propulsion",
   "interests": [
@@ -16,12 +16,111 @@
   "LinkedIn": "",
   "GitHub": "",
   "featured": [
-    "shaft",
-    "gripper",
-    "bracket"
+    "timed",
+    "first-robotics",
+    "ct-classification"
   ],
-  "skills": {},
+  "skills": {
+    "Mechanical design": {
+      "subskills": {
+        "SOLIDWORKS": {
+          "evidence": [
+            "timed",
+            "CSWA"
+          ]
+        },
+        "Onshape": {
+          "evidence": [
+            "first-robotics"
+          ]
+        }
+      }
+    },
+    "Manufacturing": {
+      "subskills": {
+        "FDM 3D printing": {
+          "evidence": [
+            "timed"
+          ]
+        },
+        "Laser cutting": {
+          "evidence": []
+        },
+        "Waterjet cutting": {
+          "evidence": []
+        }
+      }
+    },
+    "Engineering analysis": {
+      "subskills": {
+        "STAR-CCM+ meshing": {
+          "evidence": [
+            "Yellow Jacket Space Program"
+          ]
+        },
+        "MATLAB": {
+          "evidence": []
+        },
+        "Excel": {
+          "evidence": []
+        }
+      }
+    },
+    "Programming": {
+      "subskills": {
+        "Python": {
+          "evidence": [
+            "ct-classification",
+            "Carter Lab · UNC Chapel Hill"
+          ]
+        },
+        "Model evaluation": {
+          "evidence": [
+            "Akulian Lab · UNC Chapel Hill"
+          ]
+        }
+      }
+    },
+    "Mechatronics": {
+      "subskills": {
+        "Arduino": {
+          "evidence": []
+        },
+        "ESP32": {
+          "evidence": []
+        },
+        "Circuit wiring": {
+          "evidence": []
+        }
+      }
+    },
+    "Research & testing": {
+      "subskills": {
+        "Prototype testing": {
+          "evidence": [
+            "first-robotics",
+            "timed"
+          ]
+        },
+        "Data analysis": {
+          "evidence": [
+            "Akulian Lab · UNC Chapel Hill"
+          ]
+        },
+        "PyMOL": {
+          "evidence": [
+            "Carter Lab · UNC Chapel Hill"
+          ]
+        }
+      }
+    }
+  },
   "awards": [],
   "more": "I like working on the moving parts of a design, from a robot’s gripper to the pumps that feed a rocket engine. I’m especially curious about what changes between a CAD model and the first physical test.",
-  "certifications": []
+  "certifications": [
+    {
+      "title": "Certified SOLIDWORKS Associate (CSWA)",
+      "issuer": "Dassault Systèmes"
+    }
+  ]
 }

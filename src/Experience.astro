@@ -5,25 +5,25 @@ import { records, projects } from './data'
 {
   records.length > 0 && (
     <section id="experience">
-      <div class="section-title">
-        <h2>Experience</h2>
-        <div class="arrows" hidden>
-          <button aria-controls="roles" aria-label="Previous experience">
-            ←
-          </button>
-          <button aria-controls="roles" aria-label="Next experience">
-            →
-          </button>
-        </div>
+      <h2>Experience</h2>
+      <div class="arrows" hidden>
+        <button aria-controls="roles" aria-label="Previous experience">
+          ←
+        </button>
+        <button aria-controls="roles" aria-label="Next experience">
+          →
+        </button>
       </div>
       <ol id="roles" tabindex="0" aria-label="Experience timeline">
         {records.map((x) => (
-          <li>
+          <li id={x.id}>
             <time>{x.dates}</time>
-            <h3>{x.role}</h3>
-            <div class="organization">{x.organization}</div>
             <details open={x.expanded ?? true}>
-              <summary>{x.summary || 'My work'}</summary>
+              <summary>
+                <h3>{x.role}</h3>
+                {x.organization}
+              </summary>
+              {x.summary && <strong>{x.summary}</strong>}
               <p>{x.body}</p>
             </details>
             {x.image && (
@@ -44,7 +44,6 @@ import { records, projects } from './data'
               .map((y) => (
                 <a href={y.url}>{y.title} →</a>
               ))}
-            {x.demo && <small>Preview</small>}
           </li>
         ))}
       </ol>
@@ -85,12 +84,12 @@ import { records, projects } from './data'
     display: flex;
     overflow-x: auto;
     list-style: none;
-    padding: 0 0 22px;
+    padding: 0 0 8px;
     scroll-snap-type: x mandatory;
     scrollbar-color: var(--line) transparent;
   }
   li {
-    flex: 0 0 33.333%;
+    flex: 0 0 50%;
     scroll-snap-align: start;
     position: relative;
     padding-right: 35px;
@@ -105,13 +104,13 @@ import { records, projects } from './data'
     font:
       14px Consolas,
       monospace;
-    margin-bottom: 44px;
+    margin-bottom: 22px;
   }
   li:before,
   li:after {
     content: '';
     position: absolute;
-    top: 37px;
+    top: 30px;
     left: 0;
   }
   li:before {
@@ -120,18 +119,42 @@ import { records, projects } from './data'
   }
   li:after {
     background: var(--accent);
-    width: 10px;
-    height: 10px;
-    top: 32px;
+    width: 6px;
+    height: 6px;
+    top: 27px;
     border-radius: 50%;
   }
   h3 {
-    font-size: 23px;
+    font-size: 26px;
     letter-spacing: -0.03em;
     margin: 0 0 6px;
   }
-  .organization {
+  #experience {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  #roles {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  summary {
+    list-style: none;
     color: var(--muted);
+  }
+  summary h3 {
+    color: var(--ink);
+  }
+  summary h3:after {
+    content: '+';
+    margin-left: 10px;
+    color: var(--accent);
+    font:
+      18px Manrope Variable,
+      sans-serif;
+  }
+  details[open] summary h3:after {
+    content: ' −';
   }
   figure {
     margin: 18px 0 0;
@@ -144,7 +167,7 @@ import { records, projects } from './data'
   }
   figcaption,
   small {
-    font-size: 10px;
+    font-size: 13px;
     margin-top: 6px;
   }
   details {
@@ -152,7 +175,7 @@ import { records, projects } from './data'
     padding: 14px 0 8px;
   }
   summary {
-    font-weight: 700;
+    font-weight: 500;
   }
   p {
     margin: 6px 0;
@@ -174,8 +197,8 @@ import { records, projects } from './data'
   }
   @media (max-width: 640px) {
     li {
-      flex-basis: 88%;
-      padding-right: 22px;
+      flex-basis: 100%;
+      padding-right: 6px;
     }
     .arrows button {
       padding: 0 6px;

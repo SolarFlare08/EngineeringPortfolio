@@ -6,29 +6,15 @@ import { interests } from './data'
   interests.length > 0 && (
     <section class="interests">
       <h2>Beyond engineering</h2>
-      <ul>
-        {interests.map((x) => (
-          <li>
-            {x.url ? (
-              <a href={x.url} target="_blank" rel="noopener">
-                {x.name} ↗
-              </a>
-            ) : (
-              x.name
-            )}
-          </li>
-        ))}
-      </ul>
+      {interests.map((x) =>
+        x.url ? (
+          <a href={x.url} target="_blank" rel="noopener">
+            {x.name} ↗
+          </a>
+        ) : (
+          <span>{x.name}</span>
+        ),
+      )}
     </section>
   )
 }
-<style>
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 34px;
-    list-style: none;
-    padding: 0;
-    font-size: 20px;
-  }
-</style>

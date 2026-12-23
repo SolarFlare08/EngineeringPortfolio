@@ -1,77 +1,27 @@
 ---
 import { updates } from './data'
-const format = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+function displayDate(date: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: /^\d{4}-\d{2}$/.test(date) ? undefined : 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date))
+}
 ---
 
 {
   updates.length > 0 && (
     <section id="updates">
       <h2>Latest updates</h2>
-      <ul>
-        {updates.map((x) => (
-          <li>
-            <time datetime={x.date}>{format.format(new Date(x.date))}</time>
-            <div>
-              {x.url ? <a href={x.url}>{x.title}</a> : x.title}{' '}
-              {x.label && <small>{x.label}</small>}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {updates.map((x) => (
+        <Fragment>
+          <time datetime={x.date}>{displayDate(x.date)}</time>
+          <p>
+            {x.url ? <a href={x.url}>{x.title}</a> : x.title} {x.label}
+          </p>
+        </Fragment>
+      ))}
     </section>
   )
 }
-<style>
-  section {
-    display: grid;
-    grid-template-columns: 27% auto;
-    align-items: baseline;
-    padding: 24px 0;
-  }
-  h2 {
-    font-size: 21px;
-    letter-spacing: -0.03em;
-    margin: 0;
-  }
-  ul {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-  li {
-    display: grid;
-    grid-template-columns: 130px auto;
-    align-items: baseline;
-    padding: 8px 0;
-  }
-  time,
-  small {
-    font:
-      14px Consolas,
-      monospace;
-    color: var(--muted);
-  }
-  small {
-    display: inline;
-    margin-left: 8px;
-    font-size: 11px;
-  }
-  @media (max-width: 750px) {
-    section {
-      display: block;
-    }
-    li {
-      display: block;
-    }
-    time {
-      font-size: 13px;
-      display: block;
-      margin-bottom: 4px;
-    }
-  }
-</style>
