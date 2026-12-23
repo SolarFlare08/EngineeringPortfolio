@@ -6,7 +6,7 @@ Start with [README](README.md) to install Node dependencies. You can edit all pe
 
 1. Open the repository folder in PowerShell. Run `npm.cmd run dev -- --host 127.0.0.1 --port 4330`. If Steve already has it running on this computer, just open the existing local URL.
 2. Open [content/profile.json](content/profile.json). Find the sentence after `"about"`. Change the text between the quotation marks. Save the file.
-3. Refresh the homepage. Scroll to About me. Read more opens the full biography in a separate tab. Edit `more` for the longer text. Type `\n\n` between paragraphs in that JSON string.
+3. Refresh the homepage. The introduction now combines `intro` and `about` beside the portrait. Read more opens the full biography in a separate tab. Edit `more` for the longer text. Type `\n\n` between paragraphs in that JSON string.
 4. If the page shows a parsing error, undo the last edit and check commas and quotation marks. JSON uses double quotes. Separate entries with commas and leave the last one without a comma.
 5. Restart Astro after adding files or changing Markdown. Use Ctrl+C in the terminal that started it, then repeat step 1.
 
@@ -29,7 +29,7 @@ Both versions use content/. Development also shows draft projects, notes and upd
 
 ## Filling the empty image slots
 
-- Start with [TiMED](content/projects/timed/index.md). Put a photo you own beside index.md, then add `image: dispenser.webp` between the dashed lines using the real filename. The hero, project list and detail page all read this field. Repeat for [FIRST Robotics](content/projects/first-robotics/index.md) and [CT classification](content/projects/ct-classification/index.md). For research, use a figure approved for public release.
+- Start with [TiMED](content/projects/timed/index.md). Put a photo you own beside index.md, then add `image: dispenser.webp` between the dashed lines using the real filename. The Selected projects section, project list and detail page all read this field. Repeat for [FIRST Robotics](content/projects/first-robotics/index.md) and [CT classification](content/projects/ct-classification/index.md). For research, use a figure approved for public release.
 - Use the featured array in profile.json to choose the first image. Remove the image field to return to the marked empty slot. Models still require a poster.
 - Save your headshot as content/portrait.webp and set `"photo": "portrait.webp"` in profile.json.
 - The separate /viewer/ demonstration uses src/viewer/sample.ts and shaft.webp. It is independent of the featured project list.
@@ -45,7 +45,7 @@ Each object in [content/experience.json](content/experience.json) represents a r
   "dates": "Month year – Present",
   "current": true,
   "summary": "My work",
-  "expanded": true,
+
   "body": "Explain what you built or tested and what changed.",
   "image": "images/fixture.webp",
   "alt": "Fixture clamped to a bench for testing",
@@ -56,7 +56,7 @@ Each object in [content/experience.json](content/experience.json) represents a r
 }
 ```
 
-The image, caption, link, summary, expanded state and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. Select a marker or use the arrows to move through the timeline. Swipe on a phone. When the timeline has keyboard focus, Home and End jump to the earliest and latest entries.
+The image, caption, link, summary and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. Select a marker to open its details. Use Earlier and Later or swipe on a phone. Press Escape or the close button to return to the page. When the timeline has keyboard focus, Home and End jump to the earliest and latest entries.
 
 ## Latest updates
 
@@ -89,7 +89,7 @@ The three newest dated entries appear under the intro. Notebook entries already 
 }
 ```
 
-The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use numbers from 0 to 4. Decimal scores work for categories and subskills. For example, 2.5 fills two segments and half of the third. Click a skill to pin it, click another to switch, or click the selected skill again or press Escape to resume hovering. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
+The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use numbers from 0 to 4. Decimal scores work for categories and subskills. For example, 2.5 fills two segments and half of the third while keeping the Developing label. A score of 3.5 shows Proficient. Click a skill to pin it, click another to switch, or click the selected skill again or press Escape to resume hovering. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
 
 ## Certificates and interests
 

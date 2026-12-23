@@ -36,17 +36,21 @@ try {
       const selected = page.locator('#experience .track [aria-pressed="true"]')
       await page.locator('#experience').screenshot({ path: 'checks/timeline-' + width + '.jpg' })
       assert.equal(await selected.getAttribute('id'), await stops.last().getAttribute('id'))
-      assert.ok(
-        await page
-          .locator('#roles')
-          .evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft < 2),
-      )
-      await stops.last().press('Home')
+      const dialog = page.getByRole('dialog')
+      await stops.last().scrollIntoViewIfNeeded()
+      const size = () =>
+        page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight])
+      const before = await size()
+      await stops.last().click()
+      await dialog.waitFor()
+      assert.deepEqual(await size(), before)
+      await page.screenshot({ path: 'checks/dialog-' + width + '.jpg' })
+      await page.keyboard.press('Home')
       assert.equal(await selected.getAttribute('id'), await stops.first().getAttribute('id'))
-      await next.click()
+      await page.getByLabel('Later role').click()
       await page.waitForFunction(() => document.querySelector('#roles').scrollLeft > 0)
       assert.equal(await selected.getAttribute('id'), await stops.nth(1).getAttribute('id'))
-      await page.getByLabel('Previous experience').click()
+      await page.getByLabel('Earlier role').click()
       await page.waitForFunction(() => document.querySelector('#roles').scrollLeft < 2)
       if (width < 800) {
         const rail = page.locator('#roles')
@@ -63,15 +67,22 @@ try {
         await page.waitForSelector('#roles li:first-child[inert]')
         await session.detach()
       }
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      assert.deepEqual(await size(), before)
     }
     for (const anchor of ['akulian-lab', 'yjsp']) {
       const update = page.locator('#updates a[href$="#' + anchor + '"]')
       if (await update.count()) {
+        await update.scrollIntoViewIfNeeded()
+        const before = await page.evaluate(() => scrollY)
         await update.click()
         await page.locator('#' + anchor + '[aria-pressed=true]').waitFor()
+        await page.getByLabel('Close experience').click()
+        assert.equal(await page.evaluate(() => scrollY), before)
       }
     }
-    if (await next.isVisible()) await page.locator('#experience .track button').last().click()
+
     const sectors = page.locator('#skills .sector')
     const sector = sectors.nth(1)
     if (width > 800) await sector.hover()
@@ -106,6 +117,7 @@ try {
     await sector.hover()
     await skill.hover()
     assert.equal(await page.innerText('.skill:visible h3'), 'Mechanical design')
+    assert.doesNotMatch(await page.locator('.skill:visible').innerText(), /\d\s*\/\s*4/)
     for (const bar of await bars.all()) {
       const score = Number(await bar.getAttribute('aria-valuenow'))
       const fill = await bar.locator('.fill').evaluate((el) => parseFloat(el.style.width))

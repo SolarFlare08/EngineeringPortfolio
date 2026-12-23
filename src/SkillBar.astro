@@ -6,6 +6,7 @@ interface Props {
   scale?: boolean
 }
 const { name, score, levels, scale = false } = Astro.props
+const reached = score > 0 ? Math.max(1, Math.floor(score)) : 0
 ---
 
 <div
@@ -15,14 +16,13 @@ const { name, score, levels, scale = false } = Astro.props
   aria-valuemin="0"
   aria-valuemax="4"
   aria-valuenow={score}
-  aria-valuetext={levels[score] ??
-    `${score} out of 4, between ${levels[Math.floor(score)]} and ${levels[Math.ceil(score)]}`}
+  aria-valuetext={levels[reached]}
 >
   {
     scale && (
       <div class="scale" aria-hidden="true">
         {levels.slice(1).map((text, i) => (
-          <span class:list={{ reached: Math.floor(score) === i + 1 }}>{text}</span>
+          <span class:list={{ reached: reached === i + 1 }}>{text}</span>
         ))}
       </div>
     )

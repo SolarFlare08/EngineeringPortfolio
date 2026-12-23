@@ -90,57 +90,62 @@ const related = project
       {
         !type ? (
           <Fragment>
-            <div class="hero">
+            <section class="hero" id="about">
               <h1>{p.name}</h1>
-              <p>{p.intro}</p>
+              <p>
+                {p.intro} {p.about}{' '}
+                <a
+                  class="more"
+                  href={base + 'about/'}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Read more about me in a new tab"
+                >
+                  Read more ↗
+                </a>
+              </p>
               <a class="cta" href={base + 'projects/'}>
-                View projects →
+                View projects <span>→</span>
               </a>
               {resume && (
                 <a download href={resume}>
                   Résumé ↓
                 </a>
               )}
-              {featured.map((x, i) => (
-                <figure class="panel" hidden={i !== 0}>
-                  <Visual item={x} />
-                  <figcaption>
-                    <a href={x.url}>
-                      {x.label} {x.caption || x.title} ↗
-                    </a>
-                  </figcaption>
-                </figure>
-              ))}
-              {featured.length > 1 && (
-                <div class="strip">
-                  {featured.map((x, i) => (
-                    <button aria-label={x.title} aria-pressed={i === 0 ? 'true' : 'false'}>
-                      {x.image ? <img alt="" src={x.image} /> : String(i + 1).padStart(2, '0')}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <Updates />
-            <section id="about">
               {photo ? (
                 <img src={photo} alt={p.name} />
               ) : (
                 <span class="slot">Portrait pending</span>
               )}
-              <>
-                <h2>About me</h2>
-                <p>{p.about}</p>
-              </>
-              <a
-                href={base + 'about/'}
-                target="_blank"
-                rel="noopener"
-                aria-label="Read more about me in a new tab"
-              >
-                Read more ↗
-              </a>
             </section>
+            <Updates />
+            {featured.length > 0 && (
+              <section id="featured">
+                <h2>Selected projects</h2>
+                <div class="strip">
+                  {featured.map((x, i) => (
+                    <button
+                      aria-controls={'project-' + i}
+                      aria-pressed={i === 0 ? 'true' : 'false'}
+                    >
+                      {x.title}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ))}
+                </div>
+                {featured.map((x, i) => (
+                  <figure class="panel" id={'project-' + i} hidden={i !== 0}>
+                    <Visual item={x} />
+                    <figcaption>
+                      <a href={x.url}>
+                        {x.label} {x.caption || x.title} ↗
+                      </a>
+                      <p>{x.outcome}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </section>
+            )}
             <Experience />
             <Skills />
             {p.awards.length > 0 && (

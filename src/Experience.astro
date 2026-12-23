@@ -20,7 +20,8 @@ import { records, projects } from './data'
         {records.map((x, i) => (
           <button
             id={x.id}
-            aria-controls={'role-' + i}
+            aria-controls="experience-dialog"
+            aria-haspopup="dialog"
             aria-pressed={i === records.length - 1 ? 'true' : 'false'}
           >
             {x.marker || x.organization}
@@ -28,14 +29,16 @@ import { records, projects } from './data'
           </button>
         ))}
       </div>
-      <ol id="roles" tabindex="0" aria-label="Experience timeline">
-        {records.map((x, i) => (
-          <li id={'role-' + i}>
-            <details open={x.expanded ?? true}>
-              <summary>
-                <h3>{x.role}</h3>
-                {x.organization}
-              </summary>
+      <dialog id="experience-dialog" aria-label="Experience details">
+        <button class="close" aria-label="Close experience" autofocus>
+          ×
+        </button>
+        <ol id="roles" tabindex="0" aria-label="Experience timeline">
+          {records.map((x, i) => (
+            <li id={'role-' + i}>
+              <time>{x.dates}</time>
+              <h3>{x.role}</h3>
+              <p class="organization">{x.organization}</p>
               {x.summary && <strong>{x.summary}</strong>}
               <p>{x.body}</p>
               {x.url && (
@@ -56,17 +59,37 @@ import { records, projects } from './data'
                   {x.caption && <figcaption>{x.caption}</figcaption>}
                 </figure>
               )}
-            </details>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+        {records.length > 1 && (
+          <div class="controls-dialog">
+            <button aria-label="Earlier role">← Earlier</button>
+            <button aria-label="Later role">Later →</button>
+          </div>
+        )}
+      </dialog>
     </section>
   )
 }
 <script>
   const rail = document.querySelector<HTMLOListElement>('#roles')
   const track = document.querySelector<HTMLElement>('#experience .track')
-  if (rail && track) {
+  const dialog = document.querySelector<HTMLDialogElement>('#experience-dialog')
+  if (rail && track && dialog) {
+    const [earlier, later] = dialog.querySelectorAll<HTMLButtonElement>('.controls-dialog button')
+    dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close()
+    dialog.onclick = (e) => {
+      if (e.target !== dialog) return
+      const rect = dialog.getBoundingClientRect()
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      )
+        dialog.close()
+    }
     const markers = Array.from(track.querySelectorAll('button'))
     const [prev, next] = document.querySelectorAll<HTMLButtonElement>('#experience .arrows button')
     const last = markers.length - 1
@@ -76,6 +99,8 @@ import { records, projects } from './data'
       active = index
       prev?.setAttribute('aria-disabled', String(index === 0))
       next?.setAttribute('aria-disabled', String(index === last))
+      if (earlier) earlier.disabled = index === 0
+      if (later) later.disabled = index === last
       markers.forEach((button, i) => {
         button.setAttribute('aria-pressed', String(i === index))
         const item = rail!.children[i] as HTMLElement
@@ -87,12 +112,20 @@ import { records, projects } from './data'
     function go(index: number, focus = false) {
       const target = Math.max(0, Math.min(index, last))
       show(target)
-      rail!.scrollTo({ left: target * rail!.clientWidth, behavior: 'instant' })
+      if (dialog!.open) rail!.scrollTo({ left: target * rail!.clientWidth, behavior: 'instant' })
       if (focus) markers[target].focus({ preventScroll: true })
     }
-    markers.forEach((button, i) => (button.onclick = () => go(i)))
-    if (prev) prev.onclick = () => go(active - 1)
-    if (next) next.onclick = () => go(active + 1)
+    function openRole(index: number) {
+      if (index < 0 || index > last) return
+      if (!dialog!.open) dialog!.showModal()
+      go(index)
+      dialog!.scrollTop = 0
+    }
+    markers.forEach((button, i) => (button.onclick = () => openRole(i)))
+    if (prev) prev.onclick = () => openRole(active - 1)
+    if (next) next.onclick = () => openRole(active + 1)
+    if (earlier) earlier.onclick = () => openRole(active - 1)
+    if (later) later.onclick = () => openRole(active + 1)
     function navigate(e: KeyboardEvent) {
       const keys: Record<string, number> = {
         ArrowLeft: active - 1,
@@ -105,21 +138,29 @@ import { records, projects } from './data'
       e.preventDefault()
       go(target, e.currentTarget === track)
     }
-    rail.addEventListener('keydown', navigate)
+    dialog.addEventListener('keydown', navigate)
     track.addEventListener('keydown', navigate)
     rail.onscroll = () => {
+      if (!dialog.open || !rail.clientWidth) return
       const index = Math.round(rail.scrollLeft / rail.clientWidth)
       if (index !== active && markers[index]) show(index)
     }
-    new ResizeObserver(() => go(active)).observe(track)
+    const resize = new ResizeObserver(() => go(active))
+    resize.observe(track)
+    resize.observe(rail)
     function followLink() {
       const index = markers.findIndex((button) => button.id && '#' + button.id === location.hash)
-      if (index >= 0) go(index)
+      if (index >= 0) openRole(index)
     }
     window.addEventListener('hashchange', followLink)
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
-      link.addEventListener('click', () => {
-        if (link.hash === location.hash) followLink()
+    document.querySelectorAll<HTMLAnchorElement>('#updates a[href*="#"]').forEach((link) => {
+      const index = markers.findIndex((button) => button.id && '#' + button.id === link.hash)
+      if (index < 0 || link.origin !== location.origin || link.pathname !== location.pathname)
+        return
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        openRole(index)
       })
     })
     go(last)
@@ -245,70 +286,79 @@ import { records, projects } from './data'
     contain: size;
     overflow: clip;
   }
-  summary {
-    list-style: none;
-    cursor: pointer;
-    color: var(--muted);
-    font-size: 16px;
-    margin-bottom: 12px;
-    text-decoration: none;
+  :global(html:has(#experience-dialog[open])) {
+    overflow: hidden;
   }
-  summary::-webkit-details-marker {
-    display: none;
+  dialog {
+    width: min(600px, 92vw);
+    padding: 30px;
+    max-height: 85dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    color: var(--ink);
+    border: none;
+  }
+  dialog::backdrop {
+    background: rgb(12 20 27 / 0.48);
+  }
+  .close {
+    position: absolute;
+    right: 18px;
+    top: 16px;
+    font-size: 28px;
+    line-height: 1;
+    width: 42px;
+    height: 42px;
+    z-index: 1;
+  }
+  .controls-dialog {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    margin: 20px 6px 0;
+    padding-top: 18px;
+  }
+  .controls-dialog button {
+    color: var(--accent);
+  }
+  .controls-dialog button:disabled {
+    color: var(--muted);
+    opacity: 0.4;
+    cursor: default;
   }
   h3 {
-    font-size: clamp(28px, 2.6vw, 36px);
-    margin-bottom: 7px;
-    color: var(--ink);
-    letter-spacing: -0.035em;
+    margin-top: 20px;
+    font-size: clamp(29px, 4vw, 38px);
   }
-  summary:hover h3 {
+  time {
+    display: block;
+    padding-right: 42px;
+  }
+  .organization {
     color: var(--accent);
+    margin: 6px 0 20px;
   }
-  h3::after {
-    content: '＋';
+  li > a {
     display: inline-block;
-    margin-left: 0.6em;
-    vertical-align: middle;
-    color: var(--accent);
-    font: 16px/1 sans-serif;
-  }
-  details[open] h3::after {
-    content: '−';
-  }
-  p {
-    font-size: 17px;
-    margin: 0 0 12px;
-  }
-  details > a {
-    display: inline-block;
-    margin: 0 18px 5px 0;
+    margin: 8px 18px 0 0;
   }
   figure {
-    margin: 16px 0 0;
+    margin-top: 18px;
   }
   img {
     width: 100%;
     max-height: 320px;
     object-fit: contain;
   }
-  @media (min-width: 760px) {
-    details[open] summary {
-      float: left;
-      width: 42%;
-      padding-right: 5%;
-    }
-    details[open]::details-content {
-      margin-left: 42%;
-    }
-    @supports not selector(::details-content) {
-      details[open] summary {
-        float: none;
-        width: 100%;
-      }
-    }
-  }
   @media (max-width: 759px) {
+    dialog {
+      padding: 20px;
+    }
+    .close {
+      right: 8px;
+      top: 8px;
+    }
     .track {
       margin: 16px 0;
     }

@@ -37,7 +37,7 @@ const levels = ['No experience', 'Novice', 'Developing', 'Proficient', 'Advanced
 function level(n: number) {
   if (n == null) return ''
   if (!Number.isFinite(n) || n < 0 || n > 4) throw Error('Skill scores must be numbers from 0 to 4')
-  return levels[n] ?? `${n} / 4`
+  return levels[n > 0 ? Math.max(1, Math.floor(n)) : 0]
 }
 function point(i: number, r: number) {
   return [150 + r * Math.sin((i * Math.PI) / 3), 150 - r * Math.cos((i * Math.PI) / 3)]
