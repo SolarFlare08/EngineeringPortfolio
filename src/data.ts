@@ -91,7 +91,7 @@ export const records = experience
       throw Error('content/experience.json needs role, organization and dates')
     return { ...x, image: media('content', x.image) }
   })
-  .sort((a, b) => Number(!!b.current) - Number(!!a.current))
+  .sort((a, b) => Number(!!a.current) - Number(!!b.current))
 
 export const certs = (p.certifications || []).map((x: any) => ({
   ...x,

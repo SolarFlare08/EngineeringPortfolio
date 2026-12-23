@@ -23,7 +23,7 @@ Only dist is intended for hosting. For a subfolder set `$env:BASE='/portfolio/'`
 
 - Edit content/profile.json using double quotes and no trailing commas. Add email and full LinkedIn and GitHub URLs. Copy portrait.webp, resume.pdf and portfolio.pdf into content and enter those filenames under photo, resume and portfolio. Leave unavailable values empty.
 - Change --accent in src/theme.css under :root and .dark. Light is the initial theme.
-- Edit content/experience.json for education, research, teams or jobs. Use the existing record as a template. Put entries in newest-first order within each group. Current entries appear first automatically. Optionally add projects as an array of slugs.
+- Edit content/experience.json for education, research, teams or jobs. Use the existing record as a template. List entries from earliest to latest. The timeline puts current roles at the right end. Optionally add projects as an array of slugs.
 - Edit about for the short introduction and more for the separate biography page. See [the editing guide](EDITING.md) for the exact names and formats of the remaining fields.
 
 ## Add work

@@ -4,20 +4,29 @@ import { records, projects } from './data'
 
 {
   records.length > 0 && (
-    <section id="experience">
-      <h2>Experience</h2>
-      <div class="arrows" hidden>
-        <button aria-controls="roles" aria-label="Previous experience">
-          ←
-        </button>
-        <button aria-controls="roles" aria-label="Next experience">
-          →
-        </button>
+    <section id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      {records.length > 1 && (
+        <div class="arrows">
+          <button aria-controls="roles" aria-label="Previous experience" aria-disabled="true">
+            ←
+          </button>
+          <button aria-controls="roles" aria-label="Next experience">
+            →
+          </button>
+        </div>
+      )}
+      <div class="track" role="group" aria-label="Select experience">
+        {records.map((x, i) => (
+          <button id={x.id} aria-controls={'role-' + i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {x.marker || x.organization}
+            <span>{x.dates}</span>
+          </button>
+        ))}
       </div>
       <ol id="roles" tabindex="0" aria-label="Experience timeline">
-        {records.map((x) => (
-          <li id={x.id}>
-            <time>{x.dates}</time>
+        {records.map((x, i) => (
+          <li id={'role-' + i}>
             <details open={x.expanded ?? true}>
               <summary>
                 <h3>{x.role}</h3>
@@ -25,25 +34,25 @@ import { records, projects } from './data'
               </summary>
               {x.summary && <strong>{x.summary}</strong>}
               <p>{x.body}</p>
-            </details>
-            {x.image && (
-              <figure>
-                <a href={x.url || x.image} target="_blank" rel="noopener">
-                  <img loading="lazy" src={x.image} alt={x.alt || x.organization} />
+              {x.url && (
+                <a href={x.url} target="_blank" rel="noopener">
+                  {x.linkText || 'Official site'} ↗
                 </a>
-                {x.caption && <figcaption>{x.caption}</figcaption>}
-              </figure>
-            )}
-            {x.url && (
-              <a href={x.url} target="_blank" rel="noopener">
-                {x.linkText || 'Official site'} ↗
-              </a>
-            )}
-            {projects
-              .filter((y) => x.projects?.includes(y.slug))
-              .map((y) => (
-                <a href={y.url}>{y.title} →</a>
-              ))}
+              )}
+              {projects
+                .filter((y) => x.projects?.includes(y.slug))
+                .map((y) => (
+                  <a href={y.url}>{y.title === x.organization ? 'View project' : y.title} →</a>
+                ))}
+              {x.image && (
+                <figure>
+                  <a href={x.url || x.image} target="_blank" rel="noopener">
+                    <img loading="lazy" src={x.image} alt={x.alt || x.organization} />
+                  </a>
+                  {x.caption && <figcaption>{x.caption}</figcaption>}
+                </figure>
+              )}
+            </details>
           </li>
         ))}
       </ol>
@@ -52,156 +61,268 @@ import { records, projects } from './data'
 }
 <script>
   const rail = document.querySelector<HTMLOListElement>('#roles')
-  const arrows = document.querySelector<HTMLElement>('#experience .arrows')
-  if (rail && arrows) {
-    const [prev, next] = arrows.querySelectorAll('button')
-    const sync = () => {
-      arrows.hidden = rail.scrollWidth <= rail.clientWidth + 1
-      prev.disabled = rail.scrollLeft < 2
-      next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2
+  const track = document.querySelector<HTMLElement>('#experience .track')
+  if (rail && track) {
+    const markers = Array.from(track.querySelectorAll('button'))
+    const [prev, next] = document.querySelectorAll<HTMLButtonElement>('#experience .arrows button')
+    const last = markers.length - 1
+    let active = 0
+
+    function show(index: number) {
+      active = index
+      prev?.setAttribute('aria-disabled', String(index === 0))
+      next?.setAttribute('aria-disabled', String(index === last))
+      markers.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index))
+        const item = rail!.children[i] as HTMLElement
+        item.inert = i !== index
+      })
+      const marker = markers[index]
+      track!.scrollLeft = marker.offsetLeft + (marker.offsetWidth - track!.clientWidth) / 2
     }
-    function step(direction: number) {
-      rail!.scrollBy({ left: direction * rail!.children[0].getBoundingClientRect().width })
+    function go(index: number, focus = false) {
+      const target = Math.max(0, Math.min(index, last))
+      show(target)
+      rail!.scrollTo({ left: target * rail!.clientWidth, behavior: 'instant' })
+      if (focus) markers[target].focus({ preventScroll: true })
     }
-    prev.onclick = () => step(-1)
-    next.onclick = () => step(1)
-    rail.onscroll = sync
-    new ResizeObserver(sync).observe(rail)
-    sync()
+    markers.forEach((button, i) => (button.onclick = () => go(i)))
+    if (prev) prev.onclick = () => go(active - 1)
+    if (next) next.onclick = () => go(active + 1)
+    function navigate(e: KeyboardEvent) {
+      const keys: Record<string, number> = {
+        ArrowLeft: active - 1,
+        ArrowRight: active + 1,
+        Home: 0,
+        End: last,
+      }
+      const target = keys[e.key]
+      if (target == null || e.altKey || e.ctrlKey || e.metaKey) return
+      e.preventDefault()
+      go(target, e.currentTarget === track)
+    }
+    rail.addEventListener('keydown', navigate)
+    track.addEventListener('keydown', navigate)
+    rail.onscroll = () => {
+      const index = Math.round(rail.scrollLeft / rail.clientWidth)
+      if (index !== active && markers[index]) show(index)
+    }
+    new ResizeObserver(() => go(active)).observe(track)
+    function followLink() {
+      const index = markers.findIndex((button) => button.id && '#' + button.id === location.hash)
+      if (index >= 0) go(index)
+    }
+    window.addEventListener('hashchange', followLink)
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (link.hash === location.hash) followLink()
+      })
+    })
+    show(0)
+    followLink()
   }
 </script>
 <style>
-  .arrows button {
-    font-size: 26px;
-    padding: 0 12px;
-  }
-  button:disabled {
-    opacity: 0.3;
-    cursor: default;
-    color: var(--ink);
-  }
-  ol {
-    display: flex;
-    overflow-x: auto;
-    list-style: none;
-    padding: 0 0 8px;
-    scroll-snap-type: x mandatory;
-    scrollbar-color: var(--line) transparent;
-  }
-  li {
-    flex: 0 0 50%;
-    scroll-snap-align: start;
-    position: relative;
-    padding-right: 35px;
-  }
-  li:only-child {
-    flex-basis: 100%;
-    max-width: 640px;
-  }
-  time {
-    display: block;
-    color: var(--accent);
-    font:
-      14px Consolas,
-      monospace;
-    margin-bottom: 22px;
-  }
-  li:before,
-  li:after {
-    content: '';
-    position: absolute;
-    top: 30px;
-    left: 0;
-  }
-  li:before {
-    width: 100%;
-    border-top: 1px solid var(--accent);
-  }
-  li:after {
-    background: var(--accent);
-    width: 6px;
-    height: 6px;
-    top: 27px;
-    border-radius: 50%;
-  }
-  h3 {
-    font-size: 26px;
-    letter-spacing: -0.03em;
-    margin: 0 0 6px;
-  }
   #experience {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
+  .arrows {
+    display: flex;
+    gap: 8px;
+  }
+  .arrows button {
+    color: var(--accent);
+    font: 30px/1 var(--serif);
+    width: 44px;
+    height: 44px;
+    text-decoration: none;
+  }
+  .arrows button:hover {
+    background: var(--surface);
+  }
+  button[aria-disabled='true'] {
+    opacity: 0.32;
+    cursor: default;
+  }
+  .track,
   #roles {
     grid-column: 1/-1;
     min-width: 0;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .track {
+    margin: 26px 0 22px;
+    position: relative;
+    padding: 4px 0;
+  }
+  .track button {
+    flex: 1 0 auto;
+    min-width: 130px;
+    position: relative;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 630;
+    line-height: 22px;
+    white-space: nowrap;
+    padding: 0 10px;
+    scroll-margin-top: 110px;
+    text-decoration: none;
+  }
+  .track button:focus-visible {
+    outline-offset: -2px;
+  }
+  .track span {
+    display: block;
+    margin-top: 26px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .track button::before,
+  .track button::after {
+    content: '';
+    position: absolute;
+    top: 35px;
+  }
+  .track button::before {
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+  }
+  .track button:first-child::before {
+    left: 50%;
+  }
+  .track button:last-child::before {
+    right: 50%;
+  }
+  .track button::after {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 7px;
+    height: 7px;
+    background: var(--paper);
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+  }
+  .track button:is(:hover, [aria-pressed='true']) {
+    color: var(--accent);
+  }
+  .track button[aria-pressed='true'] {
+    font-weight: 800;
+  }
+  .track button:is(:hover, [aria-pressed='true'])::after {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .track button[aria-pressed='true']::after {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+  #roles {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+  }
+  li {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    box-sizing: border-box;
+    padding: 6px;
+  }
+  li[inert] {
+    contain: size;
+    overflow: clip;
   }
   summary {
     list-style: none;
+    cursor: pointer;
     color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 12px;
+    text-decoration: none;
   }
-  summary h3 {
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  h3 {
+    font-size: clamp(28px, 2.6vw, 36px);
+    margin-bottom: 7px;
     color: var(--ink);
+    letter-spacing: -0.035em;
   }
-  summary h3:after {
-    content: '+';
-    margin-left: 10px;
+  summary:hover h3 {
     color: var(--accent);
-    font:
-      18px Manrope Variable,
-      sans-serif;
   }
-  details[open] summary h3:after {
-    content: ' −';
+  h3::after {
+    content: '＋';
+    display: inline-block;
+    margin-left: 0.6em;
+    vertical-align: middle;
+    color: var(--accent);
+    font: 16px/1 sans-serif;
+  }
+  details[open] h3::after {
+    content: '−';
+  }
+  p {
+    font-size: 17px;
+    margin: 0 0 12px;
+  }
+  details > a {
+    display: inline-block;
+    margin: 0 18px 5px 0;
   }
   figure {
-    margin: 18px 0 0;
+    margin: 16px 0 0;
   }
   img {
     width: 100%;
-    aspect-ratio: 2.33;
+    max-height: 320px;
     object-fit: contain;
-    background: var(--surface);
   }
-  figcaption,
-  small {
-    font-size: 13px;
-    margin-top: 6px;
-  }
-  details {
-    border: 0;
-    padding: 14px 0 8px;
-  }
-  summary {
-    font-weight: 500;
-  }
-  p {
-    margin: 6px 0;
-    font-size: 16px;
-  }
-  li > a {
-    display: block;
-    margin-bottom: 8px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    ol {
-      scroll-behavior: smooth;
+  @media (min-width: 760px) {
+    details[open] summary {
+      float: left;
+      width: 42%;
+      padding-right: 5%;
+    }
+    details[open]::details-content {
+      margin-left: 42%;
+    }
+    @supports not selector(::details-content) {
+      details[open] summary {
+        float: none;
+        width: 100%;
+      }
     }
   }
-  @media (max-width: 1000px) {
+  @media (max-width: 759px) {
+    .track {
+      margin: 16px 0;
+    }
+    .track button {
+      min-width: 116px;
+      font-size: 14px;
+    }
+    .track span {
+      font-size: 12px;
+    }
+    .arrows {
+      gap: 0;
+    }
     li {
-      flex-basis: 50%;
+      padding: 5px;
     }
-  }
-  @media (max-width: 640px) {
-    li {
-      flex-basis: 100%;
-      padding-right: 6px;
-    }
-    .arrows button {
-      padding: 0 6px;
+    p {
+      font-size: 16px;
     }
   }
 </style>

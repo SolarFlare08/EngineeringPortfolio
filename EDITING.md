@@ -36,7 +36,7 @@ Both versions use content/. Development also shows draft projects, notes and upd
 
 ## Timeline
 
-Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` ID in sync with the link in updates.json. Dates are display text. Current roles come first, then array order. Keep the newest entry first within each group.
+Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` and `yjsp` IDs in sync with their links in updates.json. Set `marker` to a short display name and `id` to a unique anchor for links. Dates are display text. List entries from earliest to latest within each group. Current roles appear at the right end.
 
 ```json
 {
@@ -56,7 +56,7 @@ Each object in [content/experience.json](content/experience.json) represents a r
 }
 ```
 
-The image, caption, link, summary, expanded state and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. The arrows appear only when the timeline overflows. Swipe on a phone or focus the timeline and use the arrow keys.
+The image, caption, link, summary, expanded state and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. Select a marker or use the arrows to move through the timeline. Swipe on a phone. When the timeline has keyboard focus, Home and End jump to the earliest and latest entries.
 
 ## Latest updates
 

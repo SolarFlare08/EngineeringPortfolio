@@ -12,6 +12,7 @@ try {
     const page = await browser.newPage({
       viewport: { width, height: 850 },
       reducedMotion: 'reduce',
+      hasTouch: width < 800,
     })
     page.setDefaultTimeout(12000)
     page.on('pageerror', (e) => problems.push(e.message))
@@ -31,11 +32,42 @@ try {
 
     const next = page.getByLabel('Next experience')
     if (await next.isVisible()) {
+      const stops = page.locator('#experience .track button')
+      const selected = page.locator('#experience .track [aria-pressed="true"]')
+      await page.locator('#experience').screenshot({ path: 'checks/timeline-' + width + '.jpg' })
+      await stops.last().click()
+      assert.equal(await selected.getAttribute('id'), await stops.last().getAttribute('id'))
+      await stops.last().press('Home')
+      assert.equal(await selected.getAttribute('id'), await stops.first().getAttribute('id'))
       await next.click()
       await page.waitForFunction(() => document.querySelector('#roles').scrollLeft > 0)
+      assert.equal(await selected.getAttribute('id'), await stops.nth(1).getAttribute('id'))
       await page.getByLabel('Previous experience').click()
       await page.waitForFunction(() => document.querySelector('#roles').scrollLeft < 2)
+      if (width < 800) {
+        const rail = page.locator('#roles')
+        await rail.scrollIntoViewIfNeeded()
+        const rect = await rail.boundingBox()
+        const session = await page.context().newCDPSession(page)
+        for (const offset of [0.9, 0.75, 0.55, 0.35, 0.15]) {
+          await session.send('Input.dispatchTouchEvent', {
+            type: offset === 0.9 ? 'touchStart' : 'touchMove',
+            touchPoints: [{ x: rect.x + rect.width * offset, y: rect.y + 40 }],
+          })
+        }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await page.waitForSelector('#roles li:first-child[inert]')
+        await session.detach()
+      }
     }
+    for (const anchor of ['akulian-lab', 'yjsp']) {
+      const update = page.locator('#updates a[href$="#' + anchor + '"]')
+      if (await update.count()) {
+        await update.click()
+        await page.locator('#' + anchor + '[aria-pressed=true]').waitFor()
+      }
+    }
+    if (await next.isVisible()) await page.locator('#experience .track button').first().click()
     const skill = page.getByRole('button', { name: 'Programming' })
     if (width > 800) await skill.hover()
     else await skill.click()
