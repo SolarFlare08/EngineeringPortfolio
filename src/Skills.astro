@@ -31,6 +31,7 @@ const scored = rows.every((row) => row.score != null)
       {
         [30, 60, 90, 120].map((r) => (
           <polygon
+            class:list={{ core: r === 30 && !scored }}
             points={rows.map((_, i) => point(i, r)).join(' ')}
             fill="none"
             stroke="var(--line)"
@@ -187,6 +188,13 @@ const scored = rows.every((row) => row.score != null)
     height: 100%;
     margin: auto;
     display: block;
+  }
+  .core {
+    fill: var(--accent);
+    fill-opacity: 0.16;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
   }
   circle {
     cursor: pointer;
