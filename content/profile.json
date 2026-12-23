@@ -1,0 +1,27 @@
+{
+  "name": "Steve Zhong",
+  "intro": "I’m Steve, a mechanical engineering student at Georgia Tech. I like figuring out how a mechanism should work, then building it to see what I missed.",
+  "about": "I’m interested in how propulsion systems can take us farther into space.",
+  "focus": "Aerospace propulsion",
+  "interests": [
+    "Clarinet",
+    "Crochet",
+    "Table tennis",
+    "Astronomy"
+  ],
+  "photo": "",
+  "resume": "",
+  "portfolio": "",
+  "email": "",
+  "LinkedIn": "",
+  "GitHub": "",
+  "featured": [
+    "shaft",
+    "gripper",
+    "bracket"
+  ],
+  "skills": {},
+  "awards": [],
+  "more": "I like working on the moving parts of a design, from a robot’s gripper to the pumps that feed a rocket engine. I’m especially curious about what changes between a CAD model and the first physical test.",
+  "certifications": []
+}

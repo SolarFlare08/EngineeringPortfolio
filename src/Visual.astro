@@ -1,0 +1,13 @@
+---
+const {item}=Astro.props
+---
+<div class="stage" data-model={item.model||undefined}>
+<a href={item.image} target="_blank"><img src={item.image} alt={item.caption||item.title}/></a>
+{item.model&&<div class="controls"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button><button aria-label="Rotate">⟳</button></div>}
+</div>
+<script>
+const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ if(isIntersecting){observer.unobserve(target);import('./view').then(m=>m.mount(target as HTMLElement)).catch(()=>{})}
+}))
+document.querySelectorAll('[data-model]').forEach(e=>observer.observe(e))
+</script>
