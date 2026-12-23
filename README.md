@@ -22,7 +22,7 @@ Only dist is intended for hosting. For a subfolder set `$env:BASE='/portfolio/'`
 - Edit content/profile.json using double quotes and no trailing commas. Add email and full LinkedIn and GitHub URLs. Copy portrait.webp, resume.pdf and portfolio.pdf into content and enter those filenames under photo, resume and portfolio. Leave unavailable values empty.
 - Change --accent in src/theme.css under :root and .dark. Light is the initial theme.
 - Edit content/experience.json for education, research, teams or jobs. Use the existing record as a template. Put entries in newest-first order within each group. Current entries appear first automatically. Optionally add projects as an array of slugs.
-- Awards take title, issuer, date and optional url. Under skills use the exact six displayed names as keys. Each value can look like `{"tools":"CAD","projects":["fixture"]}`. Add numeric score from 0 to 4 only after self-assessment using the displayed scale. The polygon needs all six. The example chart appears only in development when skills is empty.
+- Edit about for the short introduction and more for the expanded text. The certifications array takes objects with title, issuer and optional date and url. Awards take title, issuer, date and optional url. Under skills use the exact six displayed names as keys. Each value can look like `{"tools":"CAD","projects":["fixture"]}`. Add numeric score from 0 to 4 only after self-assessment using the displayed scale. The polygon needs all six. When skills is empty, development uses demo/skills.json. Copy its subskills format for practice examples. Each array accepts a project slug or plain text such as a credential name. No scores are assumed.
 
 ## Add work
 
@@ -39,3 +39,4 @@ Production skips demo and entries marked draft: true. Only referenced media are 
 Example Codex request
 
 > Add a draft project from my fixture folder. Use the report for requirements, link the drawings, distinguish my contributions from the team's and flag missing measurements. Show me the local preview.
+

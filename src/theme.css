@@ -75,3 +75,15 @@ figure{margin:0}
 article{padding:42px 0}
 }
 
+.timeline{margin-top:26px;max-height:440px;overflow:auto;scrollbar-color:var(--accent) var(--surface);padding:0 22px 0 10px}
+.timeline:has(details:only-child){max-height:none}
+.timeline details{position:relative;border:0;border-left:2px solid var(--line);padding:14px 0 30px 32px}
+.timeline summary{list-style:none;color:var(--muted);padding-right:32px}
+.timeline summary:before{content:"";position:absolute;left:-8px;top:20px;width:10px;height:10px;border-radius:100%;background:var(--paper);border:2px solid var(--accent)}
+.timeline details[open] summary:before{background:var(--accent)}
+.timeline summary:after{content:"+";position:absolute;right:0;top:14px;font-size:23px}
+.timeline details[open] summary:after{content:"−"}
+.timeline strong{display:block;font-size:22px;color:var(--ink)}
+.timeline time,.more summary{color:var(--accent);font-weight:700}
+.timeline p{max-width:720px;margin:10px 0}
+@media(max-width:530px){nav div{font-size:12px}}
