@@ -1,6 +1,6 @@
 # Steve Zhong’s portfolio
 
-For everyday changes, see the [shared editing guide](EDITING.md). It includes examples for the timeline, skills, certificates and updates.
+For everyday changes, see the [shared editing guide](EDITING.md). It includes examples for the timeline, interactive skill graph and certificates.
 
 Use Node.js 22.12+ or a newer LTS release. Open PowerShell in the project folder. Install once, then start the local site.
 

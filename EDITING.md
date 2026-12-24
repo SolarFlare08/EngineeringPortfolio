@@ -17,7 +17,6 @@ Agree on which file each person is editing before starting. Two people editing p
 | What you see | Where to edit |
 | --- | --- |
 | Intro, About, portrait, contact, interests, downloads | [content/profile.json](content/profile.json) |
-| Latest updates | [content/updates.json](content/updates.json) plus dated projects and notes |
 | Timeline | [content/experience.json](content/experience.json) |
 | Skill levels, evidence, certificates | skills and certifications inside profile.json |
 | Project or notebook page | [README instructions](README.md#add-work) and [templates](templates/) |
@@ -25,7 +24,7 @@ Agree on which file each person is editing before starting. Two people editing p
 
 ## What is private and what ships
 
-Both versions use content/. Development also shows draft projects, notes and updates. When the profile has no scores, development borrows only the sample ratings in [demo/skills.json](demo/skills.json). Adding the first real score disables all placeholders. Production uses only scores from content/profile.json. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
+Both versions use content/. Development also shows draft projects and notes. When the profile has no scores, development borrows only the sample ratings in [demo/skills.json](demo/skills.json). Adding the first real score disables all placeholders. Production uses only scores from content/profile.json. **Anyone with repository access can read those files.** Only use material you have permission to share. Check PDF contact details, certificate IDs and image metadata. The profile and the real timeline always ship. Check the production preview before sharing any build.
 
 ## Filling the empty image slots
 
@@ -36,7 +35,7 @@ Both versions use content/. Development also shows draft projects, notes and upd
 
 ## Timeline
 
-Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Keep the `akulian-lab` and `yjsp` IDs in sync with their links in updates.json. Set `marker` to a short display name and `id` to a unique anchor for links. Dates are display text. List entries from earliest to latest within each group. The timeline opens on the last role at the right end unless a link points to a specific entry.
+Each object in [content/experience.json](content/experience.json) represents a role. The existing entries come from Steve’s résumé. Set `marker` to a short display name and `id` to a unique anchor for links. Dates are display text. List entries from earliest to latest within each group. The timeline opens on the last role at the right end unless a link points to a specific entry.
 
 ```json
 {
@@ -58,20 +57,7 @@ Each object in [content/experience.json](content/experience.json) represents a r
 
 The image, caption, link, summary and project list are optional. If using that image path, create content/images/fixture.webp first. A linked image opens the organization site. Without a URL it opens full size. Select a marker to open its details. Use Earlier and Later or swipe on a phone. Press Escape or the close button to return to the page. When the timeline has keyboard focus, Home and End jump to the earliest and latest entries.
 
-## Latest updates
-
-The three newest dated entries appear under the intro. Notebook entries already have dates. Add a quoted `date: '2026-10-01'` to a project's Markdown header to include it. The separate `dates` field describes the project's duration. For a month without a known day, use YYYY-MM in updates.json. For a standalone announcement edit [content/updates.json](content/updates.json). A link is optional. Use a full HTTPS address or a local path starting with a slash.
-
-```json
-[
-  {
-    "date": "2026-10-01",
-    "title": "Replace with an actual update",
-    "url": "/projects/",
-    "draft": true
-  }
-]
-```
+The former homepage announcements are archived in [content/updates.json](content/updates.json). Editing them no longer changes the site.
 
 ## Skill levels and evidence
 
@@ -89,7 +75,15 @@ The three newest dated entries appear under the intro. Notebook entries already 
 }
 ```
 
-The six exact names are Mechanical design, Manufacturing, Engineering analysis, Programming, Mechatronics and Research & testing. Use numbers from 0 to 4. Decimal scores work for categories and subskills. For example, 2.5 fills two segments and half of the third while keeping the Developing label. A score of 3.5 shows Proficient. Click a skill to pin it, click another to switch, or click the selected skill again or press Escape to resume hovering. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. The radar polygon needs all six category scores. Individual bars work independently. Evidence can be a project slug, plain text, or a certificate name or abbreviation such as CSWA. Matching references become links.
+Click the homepage diagram to open the full graph. Each number beside a discipline counts its subskills. Filled dots are skills and the hollow dots at the tips show where you applied them. Pin a skill, then select its name in the header to jump to its details.
+
+The filters stay open across Graph, Skill tree and Bars. Swipe along a filter row on a phone. Two choices in one row show matches for either choice. Choices in different rows must all match. Clear all resets the search and filters. Closing the pop-out returns to the same spot on the page.
+
+The preview and all three views read the same skills from [content/profile.json](content/profile.json). Each category makes a branch. Add another entry inside its `subskills` object to add a leaf. An optional `description` appears in the detail panel. The order of categories determines branch position and color. Use short names and check the graph on a phone after adding long labels.
+
+Use numbers from 0 to 4. Decimal scores work for categories and subskills. For example, 2.5 fills two segments and half of the third while keeping the Developing label. A score of 3.5 shows Proficient. Click a skill to pin it, click another to switch, or click the selected skill again or press Escape to resume hovering. Zero means no experience, 1 novice, 2 developing, 3 proficient and 4 advanced. Omit score for an unrated item. Larger dots represent higher scores. Use + and − to zoom, drag to pan, and Fit to reset the graph.
+
+In `evidence`, use a project folder name, an experience ID or exact organization name, or a certificate title or abbreviation such as CSWA. For example, `["ct-classification", "carter-lab"]` links to the project and opens the lab role in a pop-up. Unmatched text stays plain. Search and filters use these links automatically.
 
 ## Certificates and interests
 
@@ -128,4 +122,4 @@ npm.cmd run preview
 
 ## For code changes
 
-[src/data.ts](src/data.ts) collects content and registers every referenced asset for the static media route. The main Astro route in src/pages controls navigation and page order. Experience, Skills, Certifications, Updates and Interests each have their own Astro component in src. Use `npm.cmd run format` for consistent code layout. See [ROADMAP](ROADMAP.md) for deferred features.
+[src/data.ts](src/data.ts) collects content and registers every referenced asset for the static media route. The main Astro route in src/pages controls navigation and page order. Experience, Skills, Certifications and Interests each have their own Astro component in src. The graph layout is in [SkillGraph.astro](src/SkillGraph.astro), the skills data is prepared in [skillData.ts](src/skillData.ts), and [skills.ts](src/skills.ts) handles the controls. Use `npm.cmd run format` for consistent code layout. See [ROADMAP](ROADMAP.md) for deferred features.

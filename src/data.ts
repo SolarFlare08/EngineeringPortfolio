@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import experience from '../content/experience.json'
-import announcements from '../content/updates.json'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import profile from '../content/profile.json'
@@ -100,22 +99,3 @@ export const certs = (p.certifications || []).map((x: any) => ({
   link: x.url || media('content', x.file),
 }))
 export const interests = p.interests.map((x: any) => (typeof x === 'string' ? { name: x } : x))
-const manual = (announcements as any[])
-  .filter((x) => preview || !x.draft)
-  .map((x) => {
-    if (!x.date || !x.title) throw Error('content/updates.json needs date and title')
-    return {
-      ...x,
-      url: x.url?.startsWith('/') ? base + x.url.slice(1) : x.url,
-      label: x.draft ? 'Draft' : '',
-    }
-  })
-const dated = [...notes, ...projects.filter((x) => x.date)].map((x) => ({
-  title: x.title,
-  date: x.date,
-  url: x.url,
-  label: x.label,
-}))
-export const updates = [...manual, ...dated]
-  .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-  .slice(0, 3)

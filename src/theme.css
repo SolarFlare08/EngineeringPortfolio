@@ -382,36 +382,6 @@ figure {
   padding: 5px 10px;
   font: 22px Arial;
 }
-#updates {
-  display: grid;
-  grid-template-columns: 18% 90px 1fr;
-  align-items: baseline;
-  row-gap: 3px;
-  border-block: 1px solid var(--line);
-  padding: 12px 0;
-}
-#updates h2 {
-  font:
-    650 14px 'Manrope Variable',
-    sans-serif;
-  letter-spacing: 0;
-}
-#updates time {
-  grid-column: 2;
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-}
-#updates p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-#updates a {
-  text-decoration: none;
-}
-#updates a:hover {
-  text-decoration: underline;
-}
 .interests h2,
 #contact h2 {
   margin-right: auto;
@@ -586,16 +556,6 @@ th {
     grid-row: 3;
     grid-column: 1/-1;
     margin-top: 18px;
-  }
-  #updates {
-    grid-template-columns: 72px 1fr;
-    row-gap: 5px;
-  }
-  #updates h2 {
-    grid-column: 1/-1;
-  }
-  #updates time {
-    grid-column: 1;
   }
   #featured {
     padding-block: 26px;

@@ -1,0 +1,254 @@
+---
+import { groups } from './skillData'
+import { p } from './data'
+const { preview = false } = Astro.props
+const rad = (a: number) => (a * Math.PI) / 180
+const point = (a: number, r: number) => [
+  Math.cos(rad(a)) * r * (preview ? 1 : 1.18),
+  Math.sin(rad(a)) * r,
+]
+const at = (a: number, r: number) => 'translate(' + point(a, r) + ')'
+const left = (a: number) => Math.cos(rad(a)) < 0
+const rotate = (a: number) =>
+  ' rotate(' +
+  ((Math.atan2(Math.sin(rad(a)), 1.18 * Math.cos(rad(a))) * 180) / Math.PI + (left(a) ? 180 : 0)) +
+  ')'
+const curve = (a: number, r: number, b: number, s: number) =>
+  'M' + point(a, r) + ' C' + point(a, (r + s) / 2) + ' ' + point(b, (r + s) / 2) + ' ' + point(b, s)
+const size = (score: number, root = false) => (root ? 11 : 7) + (score ?? 0) * 1.4
+function lines(label: string, limit: number) {
+  if (label.length <= limit || !label.includes(' ')) return [label]
+  const words = label.split(' ')
+  let split = 1
+  for (let j = 2; j < words.length; j++)
+    if (
+      Math.abs(words.slice(0, j).join(' ').length - label.length / 2) <
+      Math.abs(words.slice(0, split).join(' ').length - label.length / 2)
+    )
+      split = j
+  return [words.slice(0, split).join(' '), words.slice(split).join(' ')]
+}
+const control = (id: string, name: string) =>
+  preview
+    ? {}
+    : { role: 'button', tabindex: 0, 'aria-label': name, 'aria-pressed': 'false', 'data-pick': id }
+---
+
+<svg
+  class={preview ? 'mini-network' : 'network'}
+  viewBox={preview ? '-390 -390 780 780' : '-570 -481 1140 962'}
+  role={preview ? 'presentation' : 'group'}
+  aria-hidden={preview ? 'true' : undefined}
+  aria-label={preview ? undefined : 'Skill graph'}
+>
+  <g class="viewport">
+    {
+      groups.map((group, i) => {
+        const angle = -60 + (i * 360) / groups.length
+        const increment = Math.min(22, 320 / groups.length / group.children.length)
+        return (
+          <g class="branch" data-color={i % 6}>
+            {group.children.map((child, j) => {
+              const a = angle + (j - (group.children.length - 1) / 2) * increment
+              const anchor = left(a) ? 'start' : 'end'
+              const sign = left(a) ? -1 : 1
+              return (
+                <g {...control(child.id, child.name)} class="node leaf">
+                  <path d={curve(angle, 112, a, 278)} />
+                  {child.refs.map((ref, k) => {
+                    const b =
+                      a +
+                      (k - (child.refs.length - 1) / 2) * Math.min(9, increment / child.refs.length)
+                    const label = ref.label.split(' · ')[0]
+                    return (
+                      <g class="evidence">
+                        <path d={curve(a, 278, b, 358)} />
+                        <g transform={at(b, 358) + rotate(b)}>
+                          <circle r={preview ? 13 : 6} />
+                          {!preview && (
+                            <text text-anchor={left(b) ? 'end' : 'start'}>
+                              {lines(label, 14).map((line, l, arr) => (
+                                <tspan
+                                  x={left(b) ? -12 : 12}
+                                  y={5 + (l - (arr.length - 1) / 2) * 16}
+                                  textLength={line.length > 14 ? 105 : undefined}
+                                  lengthAdjust="spacingAndGlyphs"
+                                >
+                                  {line}
+                                </tspan>
+                              ))}
+                            </text>
+                          )}
+                        </g>
+                      </g>
+                    )
+                  })}
+                  <g transform={at(a, 278) + rotate(a)}>
+                    <circle r={preview ? 17 : size(child.score)} />
+                    {!preview && (
+                      <>
+                        <rect
+                          x={left(a) ? -15 : -128}
+                          y="-22"
+                          width="143"
+                          height="44"
+                          fill="transparent"
+                        />
+                        <text text-anchor={anchor}>
+                          {lines(child.name, 11).map((line, l, arr) => (
+                            <tspan
+                              x={-sign * 17}
+                              y={6 + (l - (arr.length - 1) / 2) * 19}
+                              textLength={line.length >= 11 ? 104 : undefined}
+                              lengthAdjust="spacingAndGlyphs"
+                            >
+                              {line}
+                            </tspan>
+                          ))}
+                        </text>
+                      </>
+                    )}
+                  </g>
+                </g>
+              )
+            })}
+            <g {...control(group.id, group.name)} class="node major">
+              <path d={curve(angle, 0, angle, 112)} />
+              <g transform={at(angle, 112)}>
+                <circle r={preview ? 23 : size(group.score, true)} />
+                {!preview && (
+                  <>
+                    <rect x="-63" y="-28" width="126" height="82" fill="transparent" />
+                    <text text-anchor="middle">
+                      {lines(group.name, 13).map((line, k) => (
+                        <tspan x="0" y={31 + k * 18}>
+                          {line}
+                        </tspan>
+                      ))}
+                    </text>
+                  </>
+                )}
+              </g>
+            </g>
+          </g>
+        )
+      })
+    }
+    <g class="center" aria-hidden="true"
+      ><circle r={preview ? 30 : 34}></circle>{
+        !preview && (
+          <text text-anchor="middle" y="6">
+            {p.name.split(' ')[0]}
+          </text>
+        )
+      }</g
+    >
+  </g>
+</svg>
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    user-select: none;
+  }
+  .network {
+    height: clamp(635px, 85dvh, 980px);
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .network.zoomed {
+    touch-action: none;
+  }
+  .network.zoomed:active {
+    cursor: grabbing;
+  }
+  .node {
+    cursor: pointer;
+    outline: none;
+  }
+  .node path {
+    stroke: var(--branch-light, var(--branch));
+    stroke-width: 1.6;
+    stroke-opacity: 0.5;
+    fill: none;
+    pointer-events: none;
+  }
+  .node circle {
+    fill: var(--branch-light, var(--branch));
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .mini-network .node path {
+    stroke-width: 5;
+  }
+  .mini-network {
+    pointer-events: none;
+  }
+  text {
+    font-size: 17px;
+    font-weight: 560;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 6;
+    stroke-linejoin: round;
+  }
+  .major text {
+    font-size: 18px;
+    font-weight: 790;
+  }
+  .network .evidence circle {
+    fill: var(--paper);
+    stroke: var(--branch-light, var(--branch));
+    stroke-width: 2.5;
+  }
+  .evidence text {
+    font-size: 14.5px;
+    fill: var(--muted);
+  }
+  .center circle {
+    fill: var(--accent);
+  }
+  .center text {
+    fill: var(--paper);
+    stroke: none;
+    font-weight: 750;
+    font-size: 18px;
+  }
+  .node:is(:focus-visible, [aria-pressed='true'], .active) circle {
+    stroke: var(--branch-light, var(--branch));
+    stroke-width: 5;
+    paint-order: stroke;
+    fill: var(--paper);
+  }
+  .node:is(:focus-visible, .active) path {
+    stroke-opacity: 1;
+    stroke-width: 3;
+  }
+  .node.dim {
+    opacity: 0.19;
+  }
+  .node:focus-visible,
+  .node:not([aria-disabled='true']):hover {
+    opacity: 1;
+  }
+  .node[aria-disabled='true'] {
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .node {
+      transition: opacity 0.15s;
+    }
+  }
+  @media (max-width: 800px) {
+    .network {
+      height: auto;
+    }
+    .network:not(.zoomed) .leaf text {
+      font-size: 19px;
+    }
+    .network:not(.zoomed) .evidence text {
+      display: none;
+    }
+  }
+</style>

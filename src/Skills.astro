@@ -1,424 +1,330 @@
 ---
-import { p, projects, certs, preview } from './data'
-import examples from '../demo/skills.json'
+import { certs } from './data'
+import { groups, nodes, level, levels, options, placeholder, showLevels } from './skillData'
+import SkillGraph from './SkillGraph.astro'
 import SkillBar from './SkillBar.astro'
 import Certifications from './Certifications.astro'
-const names = [
-  'Mechanical design',
-  'Manufacturing',
-  'Engineering analysis',
-  'Programming',
-  'Mechatronics',
-  'Research & testing',
+import './skills.css'
+const filters: [string, string[]][] = [
+  ['Discipline', groups.map((g) => g.name)],
+  ['Project', options('project')],
+  ['Experience', options('experience')],
+  [
+    'Level',
+    showLevels
+      ? [...new Set(nodes.map((n) => n.rating))].sort(
+          (a, b) => levels.indexOf(a) - levels.indexOf(b),
+        )
+      : [],
+  ],
 ]
-const hasScores = Object.values(p.skills).some(
-  (row: any) =>
-    row.score != null || Object.values(row.subskills || {}).some((sub: any) => sub.score != null),
-)
-// Never mix illustrative levels with a real self-assessment.
-const placeholder = preview && !hasScores
-const rows = names.map((name) => {
-  const row = p.skills[name] || {}
-  if (!placeholder) return row
-  const sample = examples[name as keyof typeof examples]
-  const scores: Record<string, { score: number }> = sample.subskills
-  return {
-    ...row,
-    score: sample.score,
-    subskills: Object.fromEntries(
-      Object.entries(row.subskills || {}).map(([key, sub]: [string, any]) => [
-        key,
-        { ...(Array.isArray(sub) ? { evidence: sub } : sub), score: scores[key]?.score },
-      ]),
-    ),
-  }
-})
-const levels = ['No experience', 'Novice', 'Developing', 'Proficient', 'Advanced']
-function level(n: number) {
-  if (n == null) return ''
-  if (!Number.isFinite(n) || n < 0 || n > 4) throw Error('Skill scores must be numbers from 0 to 4')
-  return levels[n > 0 ? Math.max(1, Math.floor(n)) : 0]
-}
-function point(i: number, r: number) {
-  return [150 + r * Math.sin((i * Math.PI) / 3), 150 - r * Math.cos((i * Math.PI) / 3)]
-}
-// Each hit area spans one axis, from the midpoint of one edge to the next.
-function sector(i: number) {
-  const midpointRadius = 120 * Math.cos(Math.PI / 6)
-  return [
-    [150, 150],
-    point(i - 0.5, midpointRadius),
-    point(i, 120),
-    point(i + 0.5, midpointRadius),
-  ].join(' ')
-}
-const scored = rows.every((row) => row.score != null)
+const guide = [
+  'No experience',
+  'Following instructions',
+  'Working with occasional help',
+  'Working independently',
+  'Guiding others through unfamiliar problems',
+]
+const icons = [
+  'M12 3a9 9 0 1 0 .01 0M12 12l7-5M12 12l-7-5M12 12v9',
+  'M3 3h7v6H3zM14 15h7v6h-7zM6 9v9h8',
+  'M3 5h18M3 12h13M3 19h8',
+]
 ---
 
 <section id="skills">
-  <h2>Skills</h2>
-  {certs.length > 0 && <a href="#certifications">Certifications ↓</a>}
-  {placeholder && <small>Preview only · Sample proficiency levels</small>}
-  <div class="radar">
-    <svg viewBox="0 0 300 300" aria-hidden="true">
+  <div class="skills-intro">
+    <h2>Skills</h2>
+    <button
+      class="preview-skills"
+      aria-label="Explore the skill graph"
+      aria-haspopup="dialog"
+      aria-controls="skill-dialog"
+    >
+      <span class="mini"><SkillGraph preview /></span>
+      <span class="mini-key"
+        >{
+          groups.map((g, i) => (
+            <span data-color={i % 6}>
+              <i class="dot" />
+              {g.name}
+              <small>{g.children.length}</small>
+            </span>
+          ))
+        }</span
+      >
+      <span class="explore">Explore the skill graph ↗</span>
+    </button>
+    {certs.length > 0 && <a href="#certifications">Certifications ↓</a>}
+  </div>
+  <dialog id="skill-dialog" aria-labelledby="graph-title">
+    <header>
+      <h2 id="graph-title">Skill graph</h2>{
+        placeholder && <small>Preview · Sample ratings</small>
+      }<button class="jump-skill" hidden>Details ↓</button><button
+        aria-label="Close skill graph"
+        class="close-graph"
+        autofocus>×</button
+      >
+    </header>
+    <div class="explorer">
+      <div class="skill-tools">
+        <div class="views" role="group" aria-label="Skills view">
+          <span class="caption">View</span>
+          {
+            ['Graph', 'Skill tree', 'Bars'].map((name, i) => (
+              <button data-view={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d={icons[i]} />
+                </svg>
+                {name}
+              </button>
+            ))
+          }
+        </div>
+        <input
+          type="search"
+          placeholder="Search skills or projects"
+          aria-label="Search skills or projects"
+        />
+      </div>
+      <div id="skill-filters">
+        {
+          filters.map(
+            ([name, values]) =>
+              values.length > 0 && (
+                <div class="filter-row" role="group" aria-label={name}>
+                  <>
+                    <span class="caption">{name}</span>
+                    <div>
+                      {values.map((value, i) => (
+                        <button
+                          data-filter={name}
+                          data-color={name === 'Discipline' ? i % 6 : undefined}
+                          value={value}
+                          aria-pressed="false"
+                        >
+                          {name === 'Discipline' && <i class="dot" />}
+                          {value}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                </div>
+              ),
+          )
+        }
+      </div>
+      <div class="results" hidden>
+        <span role="status"></span><button class="clear-filters">Clear all</button>
+      </div>
       {
-        [30, 60, 90, 120].map((r) => (
-          <polygon
-            class:list={{ core: r === 30 && !scored }}
-            points={rows.map((_, i) => point(i, r)).join(' ')}
-            fill="none"
-            stroke="var(--line)"
-          />
-        ))
-      }
-      {
-        rows.map((_, i) => (
-          <line
-            x1="150"
-            y1="150"
-            x2={point(i, 120)[0]}
-            y2={point(i, 120)[1]}
-            stroke="var(--line)"
-          />
-        ))
-      }
-      {
-        scored && (
-          <polygon
-            points={rows.map((x, i) => point(i, x.score * 30)).join(' ')}
-            fill="var(--accent)"
-            fill-opacity=".14"
-            stroke="var(--accent)"
-            stroke-width="1.8"
-          />
+        showLevels && (
+          <div class="scale-help">
+            {levels.slice(1).map((name, i) => (
+              <div>
+                <strong>
+                  {i + 1} · {name}
+                </strong>
+                <span>{guide[i + 1]}</span>
+              </div>
+            ))}
+          </div>
         )
       }
-      {
-        names.map((_, i) => (
-          <polygon class="sector" data-selected={i === 0 ? 'true' : 'false'} points={sector(i)} />
-        ))
-      }
-      {
-        rows.map((row, i) => (
-          <circle
-            cx={point(i, scored ? row.score * 30 : 120)[0]}
-            cy={point(i, scored ? row.score * 30 : 120)[1]}
-            r={i === 0 ? 6 : 4}
-            fill="var(--accent)"
-          />
-        ))
-      }
-    </svg>
-    {
-      names.map((name, i) => (
-        <button
-          class="axis"
-          aria-controls={'skill' + i}
-          data-selected={i === 0}
-          aria-pressed="false"
-          title="Click to keep this skill selected"
-        >
-          {name}
-        </button>
-      ))
-    }
-  </div>
-  <div class="panels" aria-live="polite">
-    {
-      rows.map((x, i) => (
-        <div class="skill" hidden={i !== 0} id={'skill' + i}>
-          <div class="rating">
-            <h3>{names[i]}</h3>
-            {x.score != null && <span>{level(x.score)}</span>}
-          </div>
-          {x.score != null && <SkillBar name={names[i]} score={x.score} levels={levels} scale />}
-          {x.tools && <p>{x.tools}</p>}
-          {Object.entries(x.subskills || {}).map(([name, entry]: [string, any]) => {
-            const refs = Array.isArray(entry) ? entry : entry.evidence || []
-            return (
-              <div class="sub">
-                <div class="rating">
-                  <strong>{name}</strong>
-                  {entry.score != null && <span>{level(entry.score)}</span>}
+      <div class="workspace">
+        <div class="skill-view map">
+          <SkillGraph />
+          <div class="graph-tools">
+            <small>Click or tap a skill to pin it</small>
+            <div class="zoom">
+              <button type="button" aria-label="Zoom out">−</button>
+              <button type="button" aria-label="Reset graph view">Fit</button>
+              <button type="button" aria-label="Zoom in">+</button>
+            </div>
+            {
+              showLevels && (
+                <div class="sizes">
+                  <span>Novice</span>
+                  {[6, 9, 12, 15].map((d) => (
+                    <i style={{ width: d + 'px', height: d + 'px' }} />
+                  ))}
+                  <span>Advanced</span>
                 </div>
-                {entry.score != null && (
-                  <SkillBar
-                    name={name}
-                    score={entry.score}
-                    levels={levels}
-                    scale={x.score == null}
-                  />
-                )}
-                {refs.map((ref: string) => {
-                  const project = projects.find((y) => y.slug === ref)
-                  const cert = certs.find(
-                    (c) => c.title === ref || c.title.endsWith('(' + ref + ')'),
-                  )
-                  return (
-                    <div class="source">
-                      {project ? (
-                        <a href={project.url}>{project.title} →</a>
-                      ) : cert ? (
-                        <a href="#certifications">{ref} ↓</a>
-                      ) : (
-                        ref
+              )
+            }
+          </div>
+        </div>
+        <div class="skill-view tree" hidden>
+          <div class="tree-actions">
+            <button data-expand="true">Expand all</button><button data-expand="false"
+              >Collapse all</button
+            >
+          </div>
+          <div class="tree-columns">
+            {
+              groups.map((g, i) => (
+                <details open data-color={i % 6} data-tree={g.id}>
+                  <summary>
+                    <i class="dot" />
+                    {g.name}
+                  </summary>
+                  <button class="tree-root" data-pick={g.id} aria-pressed="false">
+                    {g.score != null ? (
+                      <>
+                        <SkillBar name={g.name} score={g.score} levels={levels} />
+                        <small>{level(g.score)}</small>
+                      </>
+                    ) : (
+                      'View discipline →'
+                    )}
+                  </button>
+                  {g.children.map((child) => (
+                    <div class="twig" data-child={child.id}>
+                      <button data-pick={child.id} aria-pressed="false">
+                        <span class="leaf-name">{child.name}</span>
+                        {child.score != null && (
+                          <>
+                            <small>{level(child.score)}</small>
+                            <SkillBar name={child.name} score={child.score} levels={levels} />
+                          </>
+                        )}
+                      </button>
+                      {child.description && <p>{child.description}</p>}
+                      {child.refs.map((ref) =>
+                        ref.url ? <a href={ref.url}>{ref.label} ↗</a> : <span>{ref.label}</span>,
                       )}
                     </div>
-                  )
-                })}
-              </div>
-            )
-          })}
-          {projects
-            .filter((y) => x.projects?.includes(y.slug))
-            .map((y) => (
-              <a href={y.url}>{y.title} ↗ </a>
-            ))}
+                  ))}
+                </details>
+              ))
+            }
+          </div>
         </div>
-      ))
-    }
-  </div>
-  {
-    (placeholder || hasScores) && (
-      <details>
-        <summary>How to read the proficiency scale</summary>
-        <p>
-          0 · No experience. 1 · Novice, following instructions. 2 · Developing, working with
-          occasional help. 3 · Proficient, working independently. 4 · Advanced, handling unfamiliar
-          problems and guiding others. Decimal scores show progress between levels.
-        </p>
-      </details>
-    )
-  }
+        <div class="skill-view bars" hidden>
+          <label
+            >Sort <select aria-label="Sort skills"
+              >{
+                showLevels && (
+                  <>
+                    <option value="high">High to low</option>
+                    <option value="low">Low to high</option>
+                  </>
+                )
+              }<option value="az">A–Z</option><option value="group">By discipline</option></select
+            ></label
+          >
+          <div class="bar-list">
+            {
+              nodes.map((n) => (
+                <button data-color={n.index % 6} data-pick={n.id} aria-pressed="false">
+                  <span>{n.name}</span>
+                  {n.score != null ? (
+                    <SkillBar name={n.name} score={n.score} levels={levels} />
+                  ) : (
+                    <span class="unrated" aria-hidden="true" />
+                  )}
+                  <small>{n.rating}</small>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <aside class="skill-info" aria-label="Skill details">
+          <div class="key">
+            <span class="caption">Overview</span><p>
+              {groups.length} disciplines · {nodes.length - groups.length} skills
+            </p>
+          </div>
+          <div class="selection" hidden>
+            <button class="clear-selection">Clear selection ×</button>
+            <div aria-live="polite">
+              {
+                nodes.map((n) => (
+                  <div class="skill" data-info={n.id} data-color={n.index % 6} hidden>
+                    {!n.branch && (
+                      <button class="parent-link" data-pick={n.group}>
+                        {n.discipline} ↑
+                      </button>
+                    )}
+                    <div class="rating">
+                      <h3>{n.name}</h3>
+                      {n.score != null && <small>{n.rating}</small>}
+                    </div>
+                    {n.score != null && (
+                      <SkillBar name={n.name} score={n.score} levels={levels} scale />
+                    )}
+                    {n.description && <p>{n.description}</p>}
+                    {n.refs.map((ref) =>
+                      ref.url ? (
+                        <a class="source" href={ref.url}>
+                          {ref.label} ↗
+                        </a>
+                      ) : (
+                        <span class="source">{ref.label}</span>
+                      ),
+                    )}
+                    {n.branch &&
+                      groups[n.index].children.map((child) => (
+                        <div class="sub">
+                          <div class="rating">
+                            <button data-pick={child.id}>{child.name}</button>
+                            {child.score != null && <small>{level(child.score)}</small>}
+                          </div>
+                          {child.score != null && (
+                            <SkillBar name={child.name} score={child.score} levels={levels} />
+                          )}
+                          {child.refs.map((ref) =>
+                            ref.url ? (
+                              <a class="source" href={ref.url}>
+                                {ref.label} ↗
+                              </a>
+                            ) : (
+                              <span class="source">{ref.label}</span>
+                            ),
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </dialog>
   <Certifications />
+  <script
+    type="application/json"
+    id="skill-data"
+    set:html={JSON.stringify(
+      nodes.map(({ name, id, group, branch, discipline, index, score, rating, refs }) => ({
+        name,
+        id,
+        group,
+        branch,
+        discipline,
+        index,
+        score,
+        rating,
+        refs,
+      })),
+    ).replaceAll('<', '\\u003c')}
+  />
 </section>
 <script>
-  const axes = document.querySelectorAll<HTMLButtonElement>('.axis')
-  const panels = document.querySelectorAll<HTMLElement>('.skill')
-  const dots = document.querySelectorAll<SVGCircleElement>('.radar circle')
-  const sectors = document.querySelectorAll<SVGPolygonElement>('.radar .sector')
-  let pinned = -1
-  function pin(index: number) {
-    pinned = index
-    axes.forEach((axis, i) => {
-      axis.setAttribute('aria-pressed', String(i === pinned))
-      axis.title =
-        i === pinned
-          ? 'Click again or press Escape to resume hovering'
-          : 'Click to keep this skill selected'
-    })
-  }
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && pinned !== -1) pin(-1)
-  })
-  function show(i: number) {
-    if (!panels[i].hidden) return
-    panels.forEach((panel, j) => {
-      panel.hidden = i !== j
-      axes[j].dataset.selected = String(i === j)
-      sectors[j].dataset.selected = String(i === j)
-      dots[j].setAttribute('r', i === j ? '6' : '4')
-    })
-  }
-  axes.forEach((btn, i) => {
-    btn.onfocus = () => {
-      if (pinned === -1) show(i)
-    }
-    for (const target of [sectors[i], dots[i], btn]) {
-      target.onclick = () => {
-        show(i)
-        pin(pinned === i ? -1 : i)
-      }
-      target.onpointermove = (e) => {
-        if (pinned === -1 && e.pointerType === 'mouse') show(i)
-      }
-    }
-  })
+  import { setupSkills } from './skills'
+  const skills = document.querySelector<HTMLElement>('#skills')
+  if (skills) setupSkills(skills)
 </script>
-<style>
-  #skills {
-    display: grid;
-    grid-template-columns: 54% 41%;
-    column-gap: 5%;
-    align-items: center;
-  }
-  #skills > a {
-    justify-self: end;
-  }
-  #skills small,
-  #skills details {
-    grid-column: 1/-1;
-  }
-  #skills small {
-    margin: 6px 0 14px;
-  }
-  .radar {
-    grid-column: 1;
-    align-self: start;
-    position: relative;
-    width: 100%;
-    height: 340px;
-  }
-  svg {
-    width: 65%;
-    height: 100%;
-    margin: auto;
-    display: block;
-  }
-  .core {
-    fill: var(--accent);
-    fill-opacity: 0.16;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linejoin: round;
-  }
-  .sector {
-    cursor: pointer;
-    fill: var(--accent);
-    fill-opacity: 0;
-    pointer-events: all;
-  }
-  .sector[data-selected='true'] {
-    fill-opacity: 0.16;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sector {
-      transition: fill-opacity 140ms ease-out;
-    }
-  }
-  circle {
-    cursor: pointer;
-    stroke: transparent;
-    stroke-width: 12px;
-    paint-order: stroke;
-  }
-  .axis {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 15px;
-    font-weight: 560;
-    line-height: 1.25;
-    padding: 6px;
-  }
-  .axis[data-selected='true'] {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-  .axis[aria-pressed='true'] {
-    font-weight: 750;
-    text-decoration-thickness: 2px;
-  }
-  .radar:has([aria-pressed='true']) .axis[aria-pressed='false']:hover {
-    text-decoration: none;
-  }
-  .axis:nth-of-type(1) {
-    top: 5%;
-  }
-  .axis:nth-of-type(4) {
-    top: 95%;
-  }
-  .axis:is(:nth-of-type(2), :nth-of-type(3)) {
-    left: 88%;
-    width: 24%;
-  }
-  .axis:is(:nth-of-type(5), :nth-of-type(6)) {
-    left: 12%;
-    width: 24%;
-  }
-  .axis:is(:nth-of-type(2), :nth-of-type(6)) {
-    top: 34%;
-  }
-  .axis:is(:nth-of-type(3), :nth-of-type(5)) {
-    top: 66%;
-  }
-  .panels {
-    padding: 12px 0;
-    min-height: 340px;
-    align-self: start;
-  }
-  .rating {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  h3 {
-    margin: 0;
-    font-size: 30px;
-    letter-spacing: -0.035em;
-  }
-  .rating span {
-    font:
-      14px Consolas,
-      monospace;
-    color: var(--accent);
-  }
-  .sub {
-    margin-top: 18px;
-  }
-  .sub strong {
-    overflow-wrap: anywhere;
-  }
-  .source {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  details {
-    border: none;
-  }
-  details p {
-    font-size: 15px;
-  }
-  @media (max-width: 1100px) {
-    .axis {
-      font-size: 13px;
-      padding: 2px;
-    }
-  }
-  @media (max-width: 950px) {
-    #skills {
-      grid-template-columns: 1fr auto;
-    }
-    .radar,
-    .panels {
-      grid-column: 1/-1;
-    }
-    .radar {
-      max-width: 570px;
-      height: 340px;
-      margin: auto;
-    }
-    .panels {
-      border: 0;
-
-      padding: 24px 0 18px;
-      min-height: 0;
-    }
-  }
-  @media (max-width: 560px) {
-    .rating span {
-      font-size: 13px;
-    }
-    .radar {
-      height: 280px;
-    }
-    .axis:is(:nth-of-type(2), :nth-of-type(3)) {
-      left: 82%;
-      width: 36%;
-    }
-    .axis:is(:nth-of-type(5), :nth-of-type(6)) {
-      left: 18%;
-      width: 36%;
-    }
-    .axis:is(:nth-of-type(2), :nth-of-type(6)) {
-      top: 18%;
-    }
-    .axis:is(:nth-of-type(3), :nth-of-type(5)) {
-      top: 82%;
-    }
-  }
-</style>
