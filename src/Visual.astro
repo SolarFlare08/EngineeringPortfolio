@@ -3,7 +3,11 @@ const { item } = Astro.props
 ---
 
 {
-  !item.image ? (
+  !item.image && item.preview ? (
+    <a class="case-preview" href={item.preview} target="_blank" rel="noopener">
+      <img src={item.preview} alt={item.title + ' illustration'} />
+    </a>
+  ) : !item.image ? (
     <span class="slot">Project image pending</span>
   ) : (
     <div class="stage" data-model={item.model || undefined}>

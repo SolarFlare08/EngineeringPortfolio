@@ -127,43 +127,44 @@ const related = project
             {featured.length > 0 && (
               <section id="featured">
                 <h2>Selected projects</h2>
-                <div class="strip">
+                <div class="showcase">
                   {featured.map((x, i) => (
                     <a
+                      class:list={['panel', { illustrated: !x.image && x.preview }]}
                       href={x.url}
-                      data-active={i === 0 ? 'true' : 'false'}
-                      aria-controls={'project-' + i}
+                      id={'project-' + i}
+                      hidden={i !== 0}
                     >
-                      {(x.image || x.preview) && <img src={x.image || x.preview} alt="" />}
-                      <span>
-                        {x.title}
-                        <small>
-                          {[x.label, x.discipline, x.dates].filter(Boolean).join(' · ')}
-                        </small>
-                      </span>
-                      <span class="arrow" aria-hidden="true">
-                        ↗
+                      {x.image || x.preview ? (
+                        <img src={x.image || x.preview} alt="" />
+                      ) : (
+                        <span class="slot">Project image pending</span>
+                      )}
+                      <span class="project-title">
+                        {x.label && x.label + ' · '}
+                        {x.title} <span aria-hidden="true">↗</span>
                       </span>
                     </a>
                   ))}
+                  {featured.length > 1 && (
+                    <div class="strip">
+                      {featured.map((x, i) => (
+                        <a
+                          href={x.url}
+                          data-active={i === 0 ? 'true' : 'false'}
+                          aria-controls={'project-' + i}
+                          aria-label={x.title}
+                        >
+                          {x.image || x.preview ? (
+                            <img src={x.image || x.preview} alt="" />
+                          ) : (
+                            x.title
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {featured.map((x, i) => (
-                  <a
-                    class="panel"
-                    href={x.url}
-                    id={'project-' + i}
-                    hidden={i !== 0}
-                    aria-label={'Open ' + x.title}
-                  >
-                    {x.image || x.preview ? (
-                      <img src={x.image || x.preview} alt={x.caption || ''} />
-                    ) : (
-                      <span class="slot">Project image pending</span>
-                    )}
-                    {!x.image && x.preview && <small>Illustration · Image pending</small>}
-                    <p>{x.outcome}</p>
-                  </a>
-                ))}
               </section>
             )}
             <Experience />
@@ -324,8 +325,8 @@ const related = project
             {list.map((x) => (
               <a class="entry" href={x.url} data-d={x.discipline} data-s={x.status}>
                 {project &&
-                  (x.image ? (
-                    <img src={x.image} alt="" />
+                  (x.image || x.preview ? (
+                    <img src={x.image || x.preview} alt="" />
                   ) : (
                     <span class="slot">Image pending</span>
                   ))}
@@ -335,6 +336,7 @@ const related = project
                     .filter(Boolean)
                     .join(' · ')}
                 </small>
+                {project && <p>{x.outcome}</p>}
               </a>
             ))}
           </article>

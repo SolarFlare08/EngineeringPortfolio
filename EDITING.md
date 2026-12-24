@@ -30,9 +30,9 @@ Both versions use content/. Development also shows draft projects, notes and upd
 ## Filling the empty image slots
 
 - Start with [TiMED](content/projects/timed/index.md). Put a photo you own beside index.md, then add `image: dispenser.webp` between the dashed lines using the real filename. The Selected projects section, project list and detail page all read this field. Repeat for [FIRST Robotics](content/projects/first-robotics/index.md) and [CT classification](content/projects/ct-classification/index.md). For research, use a figure approved for public release.
-- Use the featured array in profile.json to choose the first image. Remove the image field to return to the marked empty slot. Models still require a poster.
+- Use the featured array in profile.json to choose the first image. Omit both image and preview for a marked empty slot. Models still require a poster.
 - Save your headshot as content/portrait.webp and set `"photo": "portrait.webp"` in profile.json.
-- Selected projects shows the project image first. If it is missing, the optional `preview` field points to a temporary illustration in the same project folder. Hover or focus the title to preview it, or click to open the project directly. The interactive model loads on the project page.
+- Selected projects, the Projects index and each case study use `image` first, then the optional `preview` illustration from that project folder. Adding your image replaces the illustration in all three places. Hover or focus a thumbnail to switch the large homepage preview. Click the preview or a thumbnail to open that project. The interactive model loads on the project page.
 
 ## Timeline
 
