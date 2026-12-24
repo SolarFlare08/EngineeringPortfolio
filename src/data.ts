@@ -66,6 +66,7 @@ function read(type: string) {
       }))
     rows.push({
       ...visual(d),
+      preview: asset(d.preview),
       slug,
       sections,
       html: md(content),

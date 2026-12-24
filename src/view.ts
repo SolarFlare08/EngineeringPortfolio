@@ -16,10 +16,7 @@ export async function mount(el: HTMLElement) {
   })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 1, 0.01, 100)
-  const obj =
-    el.dataset.model === 'sample'
-      ? (await import('./viewer/sample')).sample()
-      : (await new GLTFLoader().loadAsync(el.dataset.model!)).scene
+  const obj = (await new GLTFLoader().loadAsync(el.dataset.model!)).scene
   const box = new T.Box3().setFromObject(obj),
     center = box.getCenter(new T.Vector3())
   obj.position.sub(center)

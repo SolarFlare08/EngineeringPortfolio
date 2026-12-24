@@ -97,11 +97,16 @@ nav {
   letter-spacing: -0.05em;
   margin-right: 10px;
 }
-.viewer-link {
-  margin-left: auto;
-  color: var(--accent);
+
+#theme .sun,
+.dark #theme .moon {
+  display: none;
+}
+.dark #theme .sun {
+  display: inline;
 }
 #theme {
+  margin-left: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,54 +220,88 @@ figure {
 }
 #featured {
   display: grid;
-  grid-template-columns: 41% 52%;
-  column-gap: 7%;
+  grid-template-columns: 42% 52%;
+  column-gap: 6%;
   grid-template-rows: auto 1fr;
-  align-items: start;
   padding-block: 48px;
+  align-items: start;
 }
 .strip {
   margin-top: 24px;
-  display: grid;
 }
-.strip button {
+.strip a {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  text-align: left;
-  padding: 15px 0;
-  border-block-start: 1px solid var(--line);
-  font: clamp(21px, 2vw, 27px)/1.2 var(--serif);
-  letter-spacing: -0.025em;
-  color: var(--muted);
+  gap: 14px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font: clamp(22px, 2.1vw, 28px)/1.15 var(--serif);
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
-.strip button span {
-  visibility: hidden;
-  margin-left: 8px;
+.strip img {
+  display: none;
 }
-.strip button:is(:hover, [aria-pressed='true']) {
+.strip small {
+  display: block;
+  margin-top: 5px;
+  font:
+    500 13px/1.4 'Manrope Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+.strip .arrow {
+  margin-left: auto;
+  color: var(--muted);
+  font: 22px/1 sans-serif;
+}
+.strip a:is(:hover, :focus-visible, [data-active='true']),
+.strip a[data-active='true'] .arrow {
   color: var(--accent);
 }
-.strip button[aria-pressed='true'] span {
-  visibility: visible;
+.strip a[data-active='true'] {
+  border-color: var(--accent);
 }
 .panel {
   grid-area: 1/2/3/3;
+  position: relative;
+  text-decoration: none;
+  color: var(--ink);
 }
-.panel > .slot {
-  aspect-ratio: 2.35;
+.panel:hover {
+  text-decoration: none;
 }
-.panel figcaption {
-  margin-top: 12px;
-  font-size: 16px;
+.panel img,
+.panel .slot {
+  width: 100%;
+  aspect-ratio: 640/340;
+  object-fit: contain;
+  background: var(--surface);
 }
-.panel a {
-  font-weight: 700;
+.panel small {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: #faf9f5;
+  font-size: 11px;
 }
 .panel p {
-  margin: 5px 0 0;
   font-size: 15px;
+  margin: 10px 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel img {
+    animation: reveal 180ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 .slot {
   background: var(--surface);
@@ -477,9 +516,7 @@ th {
   .brand {
     flex-basis: 100%;
   }
-  .viewer-link {
-    margin-left: 0;
-  }
+
   #theme {
     margin-left: auto;
   }
@@ -528,8 +565,29 @@ th {
   .strip {
     margin: 16px 0;
   }
-  .strip button {
-    padding: 10px 0;
+  .strip a {
+    padding: 12px 0;
+    font-size: 21px;
+    gap: 12px;
+  }
+  .strip small {
+    font-size: 12px;
+  }
+  .strip img {
+    display: block;
+    width: 27%;
+    aspect-ratio: 1.4;
+    object-fit: cover;
+  }
+  .strip .arrow {
+    font-size: 18px;
+  }
+  .panel {
+    display: none;
+  }
+  .strip a[data-active='true'] {
+    border-color: var(--line);
+    color: var(--ink);
   }
   .interests h2,
   #contact h2 {
@@ -585,11 +643,5 @@ th {
   }
   nav:has(.brand) #theme {
     grid-row: 2/4;
-  }
-  nav:has(a[href$='#contact']) #theme {
-    grid-row: 1;
-  }
-  nav:has(a[href$='#contact']) .viewer-link {
-    grid-column: 1/3;
   }
 }

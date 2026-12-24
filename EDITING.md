@@ -32,7 +32,7 @@ Both versions use content/. Development also shows draft projects, notes and upd
 - Start with [TiMED](content/projects/timed/index.md). Put a photo you own beside index.md, then add `image: dispenser.webp` between the dashed lines using the real filename. The Selected projects section, project list and detail page all read this field. Repeat for [FIRST Robotics](content/projects/first-robotics/index.md) and [CT classification](content/projects/ct-classification/index.md). For research, use a figure approved for public release.
 - Use the featured array in profile.json to choose the first image. Remove the image field to return to the marked empty slot. Models still require a poster.
 - Save your headshot as content/portrait.webp and set `"photo": "portrait.webp"` in profile.json.
-- The separate /viewer/ demonstration uses src/viewer/sample.ts and shaft.webp. It is independent of the featured project list.
+- Selected projects shows the project image first. If it is missing, the optional `preview` field points to a temporary illustration in the same project folder. Hover or focus the title to preview it, or click to open the project directly. The interactive model loads on the project page.
 
 ## Timeline
 

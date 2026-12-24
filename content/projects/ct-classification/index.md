@@ -1,5 +1,6 @@
 ---
 title: CT scan classification
+preview: preview.svg
 discipline: Research
 status: Submitted for review
 dates: "2023 – 2024"
@@ -8,4 +9,3 @@ objective: Investigate whether classifiers could detect abnormalities in CT scan
 outcome: I documented the results in a paper and submitted it for review.
 tools: [Python]
 ---
-

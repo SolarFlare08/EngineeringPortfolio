@@ -11,7 +11,6 @@ import {
   featured,
   records,
 } from '../data'
-import poster from '../viewer/shaft.webp?url'
 import Updates from '../Updates.astro'
 import Experience from '../Experience.astro'
 import Interests from '../Interests.astro'
@@ -23,7 +22,6 @@ export function getStaticPaths() {
   return [
     undefined,
     'about',
-    'viewer',
     'projects',
     'notebook',
     ...projects.map((x) => 'projects/' + x.slug),
@@ -37,9 +35,7 @@ const project = type === 'projects',
 const title =
   type === 'about'
     ? 'About me'
-    : type === 'viewer'
-      ? '3D viewer'
-      : item?.title || (type ? (project ? 'Projects' : 'Notebook') : p.name)
+    : item?.title || (type ? (project ? 'Projects' : 'Notebook') : p.name)
 const related = project
   ? notes.filter((x) => x.project === slug)
   : projects.filter((x) => x.slug === item?.project)
@@ -73,17 +69,26 @@ const related = project
         <a href={base + '#skills'}>Skills</a>
         <a href={base + 'notebook/'}>Notebook</a>
         {contact && <a href={base + '#contact'}>Contact</a>}
-        <a class="viewer-link" href={base + 'viewer/'}>3D viewer</a>
-        <button id="theme" aria-label="Toggle dark theme"
-          ><svg
-            width="20"
-            height="20"
+        <button id="theme" aria-label="Switch to dark mode">
+          <svg
+            width="23"
+            height="23"
             viewBox="0 0 24 24"
-            stroke="currentColor"
             fill="none"
-            stroke-width="1.8"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"></path></svg
-          ></button
-        >
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M20.94 13A9 9 0 1 1 11 3.06A7.4 7.4 0 0 0 20.94 13Z"></path>
+            <g class="sun"
+              ><circle cx="12" cy="12" r="4.3"></circle><path
+                d="M12 1.8v2.3M12 19.9v2.3M1.8 12h2.3M19.9 12h2.3M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"
+              ></path></g
+            >
+          </svg>
+        </button>
       </nav>
     </header>
     <main>
@@ -124,25 +129,40 @@ const related = project
                 <h2>Selected projects</h2>
                 <div class="strip">
                   {featured.map((x, i) => (
-                    <button
+                    <a
+                      href={x.url}
+                      data-active={i === 0 ? 'true' : 'false'}
                       aria-controls={'project-' + i}
-                      aria-pressed={i === 0 ? 'true' : 'false'}
                     >
-                      {x.title}
-                      <span aria-hidden="true">→</span>
-                    </button>
+                      {(x.image || x.preview) && <img src={x.image || x.preview} alt="" />}
+                      <span>
+                        {x.title}
+                        <small>
+                          {[x.label, x.discipline, x.dates].filter(Boolean).join(' · ')}
+                        </small>
+                      </span>
+                      <span class="arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
                   ))}
                 </div>
                 {featured.map((x, i) => (
-                  <figure class="panel" id={'project-' + i} hidden={i !== 0}>
-                    <Visual item={x} />
-                    <figcaption>
-                      <a href={x.url}>
-                        {x.label} {x.caption || x.title} ↗
-                      </a>
-                      <p>{x.outcome}</p>
-                    </figcaption>
-                  </figure>
+                  <a
+                    class="panel"
+                    href={x.url}
+                    id={'project-' + i}
+                    hidden={i !== 0}
+                    aria-label={'Open ' + x.title}
+                  >
+                    {x.image || x.preview ? (
+                      <img src={x.image || x.preview} alt={x.caption || ''} />
+                    ) : (
+                      <span class="slot">Project image pending</span>
+                    )}
+                    {!x.image && x.preview && <small>Illustration · Image pending</small>}
+                    <p>{x.outcome}</p>
+                  </a>
                 ))}
               </section>
             )}
@@ -177,12 +197,6 @@ const related = project
               </section>
             )}
           </Fragment>
-        ) : type === 'viewer' ? (
-          <article class="viewer">
-            <h1>3D viewer</h1>
-            <Visual item={{ title: 'Flanged shaft', model: 'sample', image: poster }} />
-            <p>Flanged shaft · Viewer demo</p>
-          </article>
         ) : type === 'about' ? (
           <article class="biography">
             <a href={base}>← Home</a>
@@ -328,16 +342,35 @@ const related = project
       }
     </main><footer><a href={base}>{p.name}</a><a href="#">Back to top ↑</a></footer>
     <script>
-      document.querySelector('#theme').onclick = () => {
-        localStorage.theme = document.documentElement.classList.toggle('dark') ? 'dark' : 'light'
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!
+      function syncTheme() {
+        theme.setAttribute(
+          'aria-label',
+          document.documentElement.classList.contains('dark')
+            ? 'Switch to light mode'
+            : 'Switch to dark mode',
+        )
       }
-      const buttons = document.querySelectorAll('.strip button')
-      buttons.forEach((b, i) =>
-        b.addEventListener('click', () => {
-          buttons.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)))
-          document.querySelectorAll<HTMLElement>('.panel').forEach((x, j) => (x.hidden = i !== j))
-        }),
-      )
+      syncTheme()
+      theme.onclick = () => {
+        const dark = document.documentElement.classList.toggle('dark')
+        syncTheme()
+        try {
+          localStorage.theme = dark ? 'dark' : 'light'
+        } catch {}
+      }
+      const links = document.querySelectorAll<HTMLAnchorElement>('#featured .strip a')
+      const panels = document.querySelectorAll<HTMLElement>('#featured .panel')
+      links.forEach((link, i) => {
+        function show() {
+          links.forEach((other, j) => {
+            other.dataset.active = String(i === j)
+            panels[j].hidden = i !== j
+          })
+        }
+        link.addEventListener('pointerenter', show)
+        link.addEventListener('focus', show)
+      })
       const form = document.querySelector('form')
       function filter() {
         const [d, s] = document.querySelectorAll('select')

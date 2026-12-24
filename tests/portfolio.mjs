@@ -138,12 +138,32 @@ try {
     await page.locator('#skills').screenshot({ path: 'checks/scales-' + width + '.jpg' })
     await page.screenshot({ path: 'checks/home-' + width + '.jpg', fullPage: true })
     assert.equal(await page.innerText('.skill:visible h3'), 'Mechanical design')
-    const previews = page.locator('.strip button')
+    const previews = page.locator('#featured .strip a')
+    assert.equal(await page.locator('a[href$="/viewer/"]').count(), 0)
+    assert.ok(await page.locator('#theme .moon').isVisible())
+    await page.locator('#theme').screenshot({ path: 'checks/moon-' + width + '.png' })
+    for (let i = 0; i < (await previews.count()); i++) {
+      const link = previews.nth(i)
+      const url = await link.getAttribute('href')
+      if (width > 760) {
+        await link.hover()
+        const preview = page.locator('#featured .panel:visible')
+        assert.equal(await preview.getAttribute('href'), url)
+        await page.locator('#featured').screenshot({ path: 'checks/project-preview-' + i + '.jpg' })
+      } else {
+        await page.locator('#featured').screenshot({ path: 'checks/mobile-projects.jpg' })
+      }
+    }
     if ((await previews.count()) > 1) {
-      await previews.nth(1).press('Enter')
-      assert.equal(await previews.nth(1).getAttribute('aria-pressed'), 'true')
-      await page.click('.panel:visible figcaption a')
-      assert.ok(page.url().includes('/projects/'))
+      const link = previews.nth(1)
+      const url = await link.getAttribute('href')
+      if (width > 760) {
+        await link.focus()
+        assert.equal(await page.locator('#featured .panel:visible').getAttribute('href'), url)
+        await link.click()
+      } else await link.tap()
+      await page.waitForURL(new URL(url, home).href)
+      assert.equal(page.url(), new URL(url, home).href)
       await page.goto(home)
     }
     const internal = await page
@@ -171,23 +191,13 @@ try {
       assert.equal(await overflow(), false)
       await page.screenshot({ path: 'checks/detail-' + width + '.jpg', fullPage: true })
     }
-    await page.goto(home + 'viewer/')
-    await page.waitForSelector('canvas')
-    await page.waitForTimeout(300)
-    const frame = () => page.locator('canvas').evaluate((c) => c.toDataURL().length)
-    for (const title of ['Zoom in', 'Zoom out', 'Rotate', 'Reset view']) {
-      const before = await frame()
-      await page.getByLabel(title, { exact: true }).click()
-      assert.notEqual(await frame(), before)
-    }
     await page.click('#theme')
     await page.reload()
     assert.equal(await page.locator('html').getAttribute('class'), 'dark')
-    await page.addInitScript(() => {
-      HTMLCanvasElement.prototype.getContext = () => null
-    })
-    await page.reload()
-    assert.ok(await page.locator('.stage img').evaluate((img) => img.naturalWidth))
+    assert.ok(await page.locator('#theme .sun').isVisible())
+    await page.locator('#theme').screenshot({ path: 'checks/sun-' + width + '.png' })
+    await page.click('#theme')
+    assert.ok(await page.locator('#theme .moon').isVisible())
     console.log(width + 'px passed, ' + internal.length + ' local destinations')
     await page.close()
   }

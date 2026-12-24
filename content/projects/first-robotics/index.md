@@ -1,5 +1,6 @@
 ---
 title: FIRST Robotics Team 5160
+preview: preview.svg
 discipline: Robotics
 status: Tested
 dates: "2024 – 2026"
@@ -13,4 +14,3 @@ sections:
   - title: Climbing
     text: I developed a claw that locked onto a swinging cage as the robot moved it into place. I helped the team weigh the points we could earn by climbing against the points we could earn by continuing to score game pieces.
 ---
-
